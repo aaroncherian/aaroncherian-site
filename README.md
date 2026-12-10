@@ -1,0 +1,180 @@
+# aaroncherian.me
+
+The site: a first look at six pieces, then a sky with every project as a ring of its pieces, plus a page for each story project. It's built with [Astro](https://astro.build) from three spreadsheets, a folder of media and one Markdown file per project page.
+
+**You never edit the site's code to add work.** You add a row to a spreadsheet and drop a file in a folder.
+
+```
+content/
+  pieces.csv        every piece: title, project, practices, collections, media…
+  projects.csv      every project: name, kind, where it sits on the sky
+  collections.csv   the filters across projects (Design graphics, Explainers…)
+  site.json         your name, tagline, email, links, bio
+  pages/            one .mdx file per story project (freemocap.mdx, orpheus.mdx)
+media/
+  freemocap/        one folder per project id; the files are named in pieces.csv
+  photography/
+  …
+  misc/             anything that doesn't belong to one project
+```
+
+## Getting started
+
+1. Install [Node.js](https://nodejs.org) 22 or newer (the LTS download is fine).
+2. In this folder, run:
+
+   ```sh
+   npm install      # once
+   npm run dev      # then open http://localhost:4321
+   ```
+
+   The page reloads by itself whenever you change a spreadsheet, a page or a file in `media/`.
+
+## The commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Runs the site on your computer at http://localhost:4321 |
+| `npm run add` | Asks a few questions and adds a **piece**, **project** or **collection** for you (copies and renames the media too) |
+| `npm run check` | Checks everything and lists what's left to do. Add `-- --media` to list every missing file and where it goes, or `-- --all` for every to-do |
+| `npm run layout` | Finds a place on the sky for new projects, and nudges apart any that crowd each other |
+| `npm run build` | Checks, then builds the finished site into `dist/` |
+| `npm run preview` | Shows the built site from `dist/` |
+
+`check` sorts what it finds into **errors** (the build stops: a piece points at a project that doesn't exist, two pieces share an id…), **warnings** (it works, but have a look) and **to-dos** (missing media and descriptions, which show as placeholders until you add them).
+
+## Adding work
+
+The quickest way is `npm run add` and answer the questions. To add a piece by hand instead:
+
+1. Put the file in `media/<project>/`, e.g. `media/photography/lighthouse.jpg`.
+2. Add a row to `content/pieces.csv` with at least `id`, `title`, `project`, `practices` and `media` (the file name, with or without its extension).
+3. Run `npm run check`.
+
+You can open the CSVs in Excel, Numbers, Google Sheets or any text editor. Save as CSV (UTF-8).
+
+### pieces.csv
+
+The order of the rows matters: a project's pieces go round its ring in the order they appear.
+
+| Column | What to put | Example |
+| --- | --- | --- |
+| `id` | A short unique name: lowercase, numbers, dashes. Used in links (`aaroncherian.me/#koi-pond`) | `koi-pond` |
+| `title` | The name people see | `Koi pond` |
+| `project` | The project's `id` from projects.csv | `woodwork` |
+| `practices` | One or more of science, engineering, art | `engineering, art` |
+| `collections` | Collection ids from collections.csv, separated by commas (optional) | `design-graphics, explainers` |
+| `kind` | What it is; used for the placeholder label | `photo`, `map`, `video`, `gif`, `poster`, `card`… |
+| `media` | File name(s) in `media/<project>/`. Several separated by `\|` make a **set** (the first is the cover) | `card-1\|card-2\|card-backs` |
+| `ratio` | Shape as width x height. Only needed until the image is in; after that the image's own shape is used | `3x4`, `16x9` |
+| `strip` | 1–6 to show it in the first-look strip at the top, in that order (optional) | `2` |
+| `section` | The section of its project page to link to (story projects) | `cards` |
+| `set_note` | Line shown on a set's plate (optional) | `A set of 6 cards` |
+| `set_cols` | How many columns a set opens in (optional) | `2` |
+| `link` | An outside link shown on its plate, like a PDF or the live explainer (optional) | `https://…` |
+| `year` | Optional | `2019` |
+| `alt` | A description of the image for screen readers (defaults to the title) | |
+| `description` | A line or two shown on its plate | |
+| `hidden` | `yes` to leave it out of the site without deleting the row | |
+
+**Videos:** put the video and a still image with the same name side by side (`gait.mp4` and `gait.jpg`) and write `gait` in `media`. The still is used on the sky; the video plays on the plate. **GIFs** and **SVGs** are used as they are; photos are resized and turned into WebP for you, so you can drop in full-size originals.
+
+### projects.csv
+
+The order of the rows is also the order of the projects down the phone sky.
+
+| Column | What to put |
+| --- | --- |
+| `id` | Lowercase with dashes; also the name of its folder in `media/` |
+| `name` | The name people see |
+| `label` | The name on the sky, with `\|` for a line break (`Small\|builds`). Defaults to `name` |
+| `type` | `story` (has its own page, from `content/pages/<id>.mdx`), `gallery` (opens as a grid on the sky) or `plain` (opens as a grid, "page to come") |
+| `years`, `blurb` | Optional; shown on its page |
+| `sky_x`, `sky_y` | Where its centre sits on the desktop sky, in % across and down. Leave empty and run `npm run layout` |
+
+### collections.csv
+
+`id`, `name`, `description`. A piece joins a collection by listing the collection's id in its `collections` column (`npm run add` → collection does this for you).
+
+## Project pages
+
+A story project's page is `content/pages/<project id>.mdx`. The top of the file sets the header:
+
+```yaml
+---
+kicker: Current work
+lede: Free, open-source markerless motion capture from a few synchronized webcams.
+role: |
+  Chief Scientific Officer, FreeMoCap Foundation
+  Core maintainer for about six years
+intro: A short paragraph.
+hero: freemocap/hero          # a piece id, or a file in media/ (extension optional)
+heroRatio: "16:10"            # shape of the placeholder until the hero file exists
+links:
+  - { label: "freemocap.org", href: "https://freemocap.org" }
+facts:                        # optional label/value list (course, year, role, tools…)
+  - { label: "Year", value: "2019" }
+---
+```
+
+Below that, write in Markdown and use these blocks. Each `<Section>` appears in the contents list automatically.
+
+```mdx
+<Section id="cards" pieces="business-cards">
+Your words about it. Title, plate number, practices and pictures come from pieces.csv.
+<More href="https://…">Read more →</More>
+</Section>
+
+<Section id="validation" title="Validation" pieces="gait-validation, balance-validation, prosthetics-tracking">
+Several pieces side by side.
+</Section>
+
+<Section id="kinect" pieces="kinect-essay" layout="essay">
+Longer writing, with the picture to the side.
+<Pull>One line worth pulling out.</Pull>
+</Section>
+
+<Section id="idea" title="The idea" kicker="01">
+A section with no piece: words and figures only.
+<Figures cols={2}>
+  <Figure src="orpheus/deployment" caption="Fig. 2a — Deploy" ratio="1:1" />
+  <Figure src="orpheus/alignment" caption="Fig. 2b — Align" ratio="1:1" />
+</Figures>
+<Note label="Why a flashlight?">A boxed aside.</Note>
+</Section>
+```
+
+`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left. `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
+
+## The sky
+
+* Desktop positions are saved in `projects.csv`. A new project with no position is placed in the roomiest free spot; `npm run layout` saves that spot and nudges apart anything crowded.
+* The phone sky is always laid out automatically, top to bottom in `projects.csv` order.
+* Each ring grows with its number of pieces; collections and practices open as constellations; plates open sets as grids.
+
+## Look and feel
+
+Colours and fonts are variables at the top of `src/styles/site.css`. The sky's styling is in `src/styles/sky.css`, project pages in `src/styles/story.css`.
+
+## Putting it online
+
+`npm run build` makes a plain static site in `dist/`, which any static host can serve. With the code on GitHub, any of these will rebuild it on every push:
+
+* **Netlify** or **Cloudflare Pages**: new site from the GitHub repo; build command `npm run build`, output folder `dist`, Node 22.
+* **GitHub Pages**: Settings → Pages → Source: GitHub Actions, then add Astro's Pages workflow (see Astro's "Deploy to GitHub Pages" guide).
+
+Then point `aaroncherian.me` at the host (it's currently on Squarespace, so the DNS records change wherever the domain is registered).
+
+## For developers: how it fits together
+
+| File | Job |
+| --- | --- |
+| `src/lib/content.ts` | Reads and checks the CSVs, finds and measures each piece's media. Used by the build *and* by every npm script, so `check` checks exactly what the build uses |
+| `src/lib/skydata.ts` | Turns the content into the compact JSON the sky needs (embedded in the homepage) |
+| `src/lib/sky/place.ts` | Where project systems sit: desktop placement and relaxation, phone packing |
+| `src/lib/sky/desktop.ts`, `phone.ts` | The layout for every state (overview, grid, constellation, plate). Pure functions, also run at build time for the first paint |
+| `src/scripts/sky.ts` | In the browser: state, clicks, and applying the layout to the page |
+| `src/lib/media.ts` | Media URLs; photos are resized with Astro's image service |
+| `src/pages/index.astro` | The homepage |
+| `src/pages/projects/[id].astro` | Project pages, from `content/pages/*.mdx` and `src/components/story/*` |
+| `scripts/` | `check`, `add` and `layout` |

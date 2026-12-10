@@ -1,0 +1,33 @@
+{
+  "name": "aaroncherian-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Aaron T. Cherian — science, engineering and art. The sky homepage and project pages, built with Astro from a few spreadsheets.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "tsx scripts/check.ts --quiet && astro build",
+    "preview": "astro preview",
+    "check": "tsx scripts/check.ts",
+    "add": "tsx scripts/add.ts",
+    "layout": "tsx scripts/layout.ts",
+    "placeholders": "tsx scripts/placeholders.ts"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "astro": "^7.5.0",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "image-size": "^2.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@inquirer/prompts": "^9.0.0",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

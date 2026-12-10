@@ -1,0 +1,11 @@
+id,name,label,type,years,blurb,sky_x,sky_y
+freemocap,FreeMoCap,FreeMoCap,story,,"Free, open-source markerless motion capture from a few synchronized webcams.",40.9,23.8
+part,PART,PART,plain,,,57.2,36.5
+photography,Photography,Photography,gallery,,,77.6,21.3
+small-builds,Small builds,Small|builds,plain,,,13.8,24
+orpheus,Orpheus,Orpheus,story,2019,"A low-cost, modular laboratory for the lunar surface, with a lid that doubles as its satellite dish.",34,59.7
+maps,Maps,Maps,gallery,,,60.7,75.2
+cmc-unity,CMC Unity,CMC Unity,plain,,,31,83.4
+woodwork,Woodwork,Woodwork,gallery,,,13.9,73.6
+masters-thesis,Master's thesis,Master's|thesis,plain,,,86.2,58.6
+heroic,HEROIC,HEROIC,plain,,,92,83.2

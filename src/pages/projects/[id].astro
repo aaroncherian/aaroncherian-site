@@ -1,0 +1,88 @@
+---
+// A project's own page. Its words live in content/pages/<project id>.mdx; its pieces come from pieces.csv.
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import '../../styles/story.css';
+import { getContent, resolveMedia, parseRatio } from '../../lib/content';
+import { PRACTICES } from '../../lib/sky/types';
+import Section from '../../components/story/Section.astro';
+import Figure from '../../components/story/Figure.astro';
+import Figures from '../../components/story/Figures.astro';
+import More from '../../components/story/More.astro';
+import Pull from '../../components/story/Pull.astro';
+import Note from '../../components/story/Note.astro';
+import Frame from '../../components/story/Frame.astro';
+
+export async function getStaticPaths() {
+  const content = getContent();
+  const pages = await getCollection('pages');
+  return pages.filter((p) => content.project[p.id]).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const content = getContent();
+const project = content.project[entry.id];
+const fm = entry.data;
+
+// the contents list: every <Section id="…"> in the page, in order
+const toc: { id: string; num: string; label: string }[] = [];
+const pad = (n: number) => String(n).padStart(2, '0');
+for (const m of (entry.body ?? '').matchAll(/<Section\b([^>]*)>/g)) {
+  const attr = (name: string) => m[1].match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`))?.[1];
+  const id = attr('id');
+  if (!id) continue;
+  const ids = (attr('pieces') ?? '').split(',').map((s) => s.trim()).filter((i) => content.piece[i]);
+  const nums = ids.map((i) => project.pieces.indexOf(i) + 1).filter((n) => n > 0).sort((a, b) => a - b);
+  const num = attr('kicker') ?? (nums.length > 1 ? `${pad(nums[0])}–${pad(nums[nums.length - 1])}` : nums.length ? pad(nums[0]) : '');
+  const label = attr('toc') ?? attr('title') ?? (ids.length === 1 ? content.piece[ids[0]].title : id);
+  toc.push({ id, num, label });
+}
+
+// hero: a piece id or a media path
+const heroPiece = fm.hero ? content.piece[fm.hero] : undefined;
+const heroItem = heroPiece ? heroPiece.media[0] : fm.hero ? resolveMedia(project.id, fm.hero) : undefined;
+const heroRatio = heroPiece?.ratio ?? parseRatio(fm.heroRatio ?? '') ?? 16 / 10;
+
+// previous / next among the projects that have pages
+const story = content.projects.filter((p) => p.href);
+const i = story.findIndex((p) => p.id === project.id);
+const next = story.length > 1 ? story[(i + 1) % story.length] : null;
+const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k].practices.includes(pr.id)));
+---
+<Base title={project.name} description={fm.lede ?? project.blurb}>
+  <div class="crumb">
+    <div class="trail"><a href="/">← Back to the sky</a>{fm.kicker && <span>{fm.kicker} · {project.name}</span>}</div>
+    <div class="dots" aria-label="Practices">{used.map((pr) => <span><i class={`d ${pr.code.toLowerCase()}`}></i>{pr.name}</span>)}</div>
+  </div>
+
+  <section class="hero" aria-labelledby="ptitle">
+    <div class="hl">
+      <span class="k">{[fm.kicker, `${project.pieces.length} ${project.pieces.length === 1 ? 'piece' : 'pieces'}`, project.years].filter(Boolean).join(' · ')}</span>
+      <h1 id="ptitle">{project.name}</h1>
+      {(fm.lede ?? project.blurb) && <p class="lede">{fm.lede ?? project.blurb}</p>}
+      {fm.role && <p class="role" set:html={fm.role.trim().split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>')}></p>}
+      {fm.intro && <p class="txt">{fm.intro}</p>}
+      {fm.facts.length > 0 && (
+        <dl class="facts">{fm.facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}</dl>
+      )}
+      {fm.links.length > 0 && <div class="links">{fm.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}</div>}
+    </div>
+    <div class="hm">
+      <Frame item={heroItem} ratio={heroRatio} alt={heroPiece?.alt ?? project.name} placeholder={fm.hero ? `Hero: ${fm.hero}` : 'Hero image'} big />
+    </div>
+  </section>
+
+  {toc.length > 0 && (
+    <nav class="toc" aria-label="On this page">
+      {toc.map((t) => <a href={`#${t.id}`}>{t.num && <small>{t.num}</small>}{t.label}</a>)}
+    </nav>
+  )}
+
+  <Content components={{ Section, Figure, Figures, More, Pull, Note }} />
+
+  <nav class="nx" aria-label="More projects">
+    <a href="/"><small>Back</small><span>← The sky</span></a>
+    {next && next.id !== project.id && <a href={next.href} class="r"><small>Next project</small><span>{next.name} →</span></a>}
+  </nav>
+</Base>

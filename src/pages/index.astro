@@ -1,0 +1,165 @@
+---
+// The homepage: a first look at six pieces, then the sky of every project.
+// Everything comes from content/*.csv and media/; nothing about the pieces is written here.
+import Base from '../layouts/Base.astro';
+import '../styles/sky.css';
+import { getContent } from '../lib/content';
+import { buildSkyData } from '../lib/skydata';
+import { computeDesktop } from '../lib/sky/desktop';
+import { kindLabel, show } from '../lib/media';
+import { PRACTICES, regionName } from '../lib/sky/types';
+
+const content = getContent();
+const errors = content.issues.filter((i) => i.level === 'error');
+if (errors.length) {
+  throw new Error(
+    `The content has ${errors.length} problem(s). Run \`npm run check\` for details.\n` +
+      errors.map((e) => `  ${e.file}${e.line ? ` line ${e.line}` : ''}: ${e.message}`).join('\n'),
+  );
+}
+const data = buildSkyData(content);
+const view = computeDesktop(data, { sel: null, plate: null });
+
+const shown = await Promise.all(
+  content.pieces.map(async (p) => ({
+    p,
+    main: await show(p.media[0], p.ratio),
+    extras: await Promise.all(p.media.slice(1).map((m) => show(m, p.ratio))),
+    stripImg: p.strip ? await show(p.media[0], p.ratio, 720) : null,
+  })),
+);
+const strip = shown.filter((x) => x.p.strip).sort((a, b) => a.p.strip! - b.p.strip!);
+const projectName = Object.fromEntries(content.projects.map((p) => [p.id, p.name]));
+const pos = (b: { x: number; y: number; w: number; o: number }) =>
+  `left:${b.x.toFixed(2)}%;top:${b.y.toFixed(2)}%;width:${b.w.toFixed(2)}%;opacity:${b.o};pointer-events:${b.o ? 'auto' : 'none'}`;
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+const total = content.pieces.length;
+---
+<Base>
+  <section class="strip" aria-label="A look at everything">
+    <div class="sth">
+      <span class="k">A look at everything</span>
+      <span class="ts2">{strip.length} of the {total} pieces. All of them are in the sky below.</span>
+      <span class="sw">Swipe →</span>
+    </div>
+    <div class="sr">
+      {strip.map(({ p, stripImg }) => (
+        <a href="#sky" class="si" data-open={p.id} style={`--r:${(stripImg?.ratio ?? p.ratio).toFixed(4)}`}>
+          <div class="sfr">
+            <div class="ss">
+              {stripImg?.img ? <img src={stripImg.img.src} width={stripImg.img.width} height={stripImg.img.height} alt={p.alt} loading="lazy" decoding="async" /> : <span class="ph">{kindLabel(p.kind)}</span>}
+            </div>
+          </div>
+          <span class="scap"><b>{p.title}</b><i>{projectName[p.project]}</i></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <div class="bar" id="bar">
+    <span class="hint"><span class="on-desk">Click a piece to see it whole. Click a name to open its project.</span><span class="on-phone">Tap a piece to see it whole. Tap a name to open its project.</span></span>
+    <div class="ttl" hidden>
+      <button type="button" class="back" data-act="back">← Everything</button>
+      <span class="tt"></span>
+      <span class="ts2"></span>
+    </div>
+    <div class="flt">
+      <div class="lg" role="group" aria-label="Collections">
+        <span class="gl">Collections</span>
+        {data.collections.map((c) => <button type="button" class="pf" aria-pressed="false" data-sel={`collection:${c.id}`}>{c.name}</button>)}
+      </div>
+      <i class="sep"></i>
+      <div class="lg" role="group" aria-label="Practices">
+        {PRACTICES.map((pr) => (
+          <button type="button" class="pf" aria-pressed="false" data-sel={`practice:${pr.code}`}><i class={`d ${pr.code.toLowerCase()}`}></i>{pr.name}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="stage" id="sky" data-mode="sky" data-shape="c" data-dense="false">
+      <div class="sheet" style="opacity:0"></div>
+      {data.projects.filter((p) => view.orbs[p.id]).map((p) => {
+        const o = view.orbs[p.id];
+        return <div class="orb" data-project={p.id} style={`left:${o.x.toFixed(2)}%;top:${o.y.toFixed(2)}%;width:${o.d.toFixed(2)}%;opacity:${o.o}`}></div>;
+      })}
+
+      {shown.map(({ p, main }) => (
+        <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)}`}>
+          <div class="fr">
+            <div class={`sl${main.video ? ' v' : ''}`}>
+              {main.img ? (
+                <img src={main.img.src} data-full={main.img.full} width={main.img.width} height={main.img.height} alt={p.alt} loading="lazy" decoding="async" />
+              ) : (
+                <span class="ph">{kindLabel(p.kind)}</span>
+              )}
+              {main.video && <video data-src={main.video} poster={main.img?.full} muted loop playsinline controls preload="none"></video>}
+            </div>
+            <span class="dt">{p.codes.map((c) => <i class={`d ${c.toLowerCase()}`}></i>)}</span>
+          </div>
+          <span class="cap"><b>{p.title}</b><i>{projectName[p.project]} · {regionName(p.codes)}</i></span>
+        </a>
+      ))}
+
+      {shown.flatMap(({ p, extras }) =>
+        extras.map((ex, j) => (
+          <div class="xs" data-x={`${p.id}:${j + 1}`}>
+            <div class="xfr">
+              <div class="ss" style={`--r:${ex.ratio.toFixed(4)}`}>
+                {ex.img ? <img src={ex.img.src} data-full={ex.img.full} width={ex.img.width} height={ex.img.height} alt={`${p.alt} (${j + 2} of ${p.media.length})`} loading="lazy" decoding="async" /> : <span class="ph">{kindLabel(p.kind)} {j + 2}</span>}
+              </div>
+            </div>
+          </div>
+        )),
+      )}
+      <div class="here"></div>
+
+      {data.projects.map((pj) => {
+        const l = view.labels[pj.id];
+        const st = `left:${l.x.toFixed(2)}%;top:${l.y.toFixed(2)}%;opacity:${l.o}`;
+        const n = pj.members.length;
+        return pj.href ? (
+          <a class="pl" href={pj.href} data-project={pj.id} style={st}><span>{pj.label}</span><small>{n} · page →</small></a>
+        ) : (
+          <button type="button" class="pl" data-project={pj.id} style={st}><span>{pj.label}</span><small>{n}</small></button>
+        );
+      })}
+
+      <button type="button" class="scrim" aria-label="Close the plate" data-act="close" hidden></button>
+      <button type="button" class="pxs" data-act="close" hidden>Close ✕</button>
+      <div class="plate" role="dialog" aria-labelledby="plate-title" hidden>
+        <button type="button" class="px" data-act="close">Close ✕</button>
+        <span class="k" data-f="kicker"></span>
+        <h2 class="pt" id="plate-title" data-f="title"></h2>
+        <span class="pm" data-f="prac"></span>
+        <span class="pm note" data-f="note"></span>
+        <p class="ptx" data-f="text"></p>
+        <a class="pgo" data-f="page" href="#"></a>
+        <a class="pgo" data-f="link" href="#" target="_blank" rel="noopener">Open it ↗</a>
+        <button type="button" class="pgo" data-f="set" data-act="set"></button>
+        <span class="pm" data-f="soon">Project page to come</span>
+        <div class="pnav" data-f="nav">
+          <button type="button" data-act="prev">‹ Previous</button>
+          <span data-f="pos"></span>
+          <button type="button" data-act="next">Next ›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="sky-data" set:html={json}></script>
+</Base>
+
+<style>
+  .on-phone { display: none; }
+  @media (max-width: 720px) {
+    .on-desk { display: none; }
+    .on-phone { display: inline; }
+  }
+</style>
+
+<script>
+  import { startSky } from '../scripts/sky';
+  startSky();
+</script>

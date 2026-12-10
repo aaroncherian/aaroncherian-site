@@ -1,0 +1,228 @@
+// Runs in the browser: keeps track of what's selected and moves everything into place.
+// The layout maths lives in src/lib/sky/*.ts and is shared with the build.
+
+import { computeDesktop } from '../lib/sky/desktop';
+import { computePhone } from '../lib/sky/phone';
+import type { Code, SkyData, SkyState, View } from '../lib/sky/types';
+
+export function startSky() {
+  const dataEl = document.getElementById('sky-data');
+  const stageEl = document.getElementById('sky');
+  const barEl = document.getElementById('bar');
+  if (!dataEl || !stageEl || !barEl) return;
+  const stage: HTMLElement = stageEl;
+  const bar: HTMLElement = barEl;
+  const data: SkyData = JSON.parse(dataEl.textContent || '{}');
+  const phone = window.matchMedia('(max-width: 720px)');
+  let state: SkyState = { sel: null, plate: null };
+
+  const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = stage) => root.querySelector(sel) as T | null;
+  const pieces = new Map<string, HTMLElement>();
+  stage.querySelectorAll<HTMLElement>('.pc').forEach((el) => pieces.set(el.dataset.id!, el));
+  const extras = new Map<string, HTMLElement>();
+  stage.querySelectorAll<HTMLElement>('.xs').forEach((el) => extras.set(el.dataset.x!, el));
+  const orbs = new Map<string, HTMLElement>();
+  stage.querySelectorAll<HTMLElement>('.orb').forEach((el) => orbs.set(el.dataset.project!, el));
+  const labels = new Map<string, HTMLElement>();
+  stage.querySelectorAll<HTMLElement>('.pl').forEach((el) => labels.set(el.dataset.project!, el));
+  const here = $('.here')!, sheet = $('.sheet')!, scrim = $('.scrim')!, pxs = $('.pxs')!, plate = $('.plate')!;
+  const lines: HTMLElement[] = [];
+  const f = (name: string) => plate.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
+
+  const place = (el: HTMLElement, b: { x: number; y: number; w?: number; o: number }, interactive = true) => {
+    el.style.left = b.x.toFixed(3) + '%';
+    el.style.top = b.y.toFixed(3) + '%';
+    if (b.w !== undefined) el.style.width = b.w.toFixed(3) + '%';
+    el.style.opacity = String(b.o);
+    if (interactive) el.style.pointerEvents = b.o ? 'auto' : 'none';
+  };
+
+  const sharpen = (root: HTMLElement) => {
+    root.querySelectorAll<HTMLImageElement>('img[data-full]').forEach((img) => {
+      if (img.dataset.full && img.src !== img.dataset.full) {
+        img.loading = 'eager';
+        img.src = img.dataset.full;
+      }
+    });
+  };
+
+  const view = (): View => (phone.matches ? computePhone(data, state) : computeDesktop(data, state));
+
+  function render() {
+    const v = view();
+    stage.dataset.mode = v.mode;
+    stage.dataset.shape = v.shape;
+    stage.dataset.dense = String(v.dense);
+    stage.style.aspectRatio = `100 / ${(v.aspect * 100).toFixed(2)}`;
+
+    for (const [id, el] of pieces) {
+      const p = v.pieces[id];
+      if (!p) continue;
+      place(el, p);
+      el.dataset.on = p.on ? '1' : '0';
+      const cap = el.querySelector<HTMLElement>('.cap');
+      if (cap) cap.style.opacity = String(p.cap);
+      const video = el.querySelector<HTMLVideoElement>('video');
+      if (p.on) {
+        sharpen(el);
+        if (video) {
+          if (!video.src && video.dataset.src) video.src = video.dataset.src;
+          video.play().catch(() => {});
+        }
+      } else if (video && !video.paused) video.pause();
+    }
+    for (const [key, el] of extras) {
+      const b = v.extras[key];
+      if (!b) continue;
+      place(el, b);
+      if (b.o) sharpen(el);
+    }
+    for (const [id, el] of orbs) {
+      const o = v.orbs[id];
+      if (o) place(el, { x: o.x, y: o.y, w: o.d, o: o.o }, false);
+    }
+    for (const [id, el] of labels) {
+      const l = v.labels[id];
+      if (l) place(el, l);
+    }
+    while (lines.length < v.lines.length) {
+      const el = document.createElement('div');
+      el.className = 'ln';
+      el.style.opacity = '0';
+      stage.insertBefore(el, stage.querySelector('.pc'));
+      lines.push(el);
+    }
+    lines.forEach((el, i) => {
+      const l = v.lines[i];
+      if (!l) { el.style.opacity = '0'; return; }
+      el.style.left = l.x.toFixed(3) + '%';
+      el.style.top = l.y.toFixed(3) + '%';
+      el.style.width = l.w.toFixed(3) + '%';
+      el.style.transform = `rotate(${l.a.toFixed(4)}rad)`;
+      el.style.opacity = String(l.o);
+    });
+    place(here, v.here, false);
+    sheet.style.top = v.sheet.top.toFixed(3) + '%';
+    sheet.style.height = v.sheet.h.toFixed(3) + '%';
+    sheet.style.opacity = String(v.sheet.o);
+
+    // the plate card
+    const pt = v.plate;
+    plate.hidden = !pt;
+    scrim.hidden = !pt;
+    pxs.hidden = !pt;
+    if (pt) {
+      plate.style.top = pt.top.toFixed(3) + '%';
+      pxs.style.top = pt.ctop.toFixed(3) + '%';
+      f('kicker').textContent = pt.kicker;
+      f('title').textContent = pt.title;
+      const prac = f('prac');
+      prac.replaceChildren(...pt.codes.map((c: Code) => Object.assign(document.createElement('i'), { className: `d ${c.toLowerCase()}` })), document.createTextNode(pt.practice));
+      f('note').textContent = pt.setNote;
+      f('note').hidden = !pt.setNote;
+      const text = f('text');
+      text.textContent = pt.description || 'Description to come.';
+      text.classList.toggle('empty', !pt.description);
+      const page = f('page') as HTMLAnchorElement;
+      page.hidden = !pt.href;
+      page.href = pt.href || '#';
+      page.textContent = pt.go;
+      const link = f('link') as HTMLAnchorElement;
+      link.hidden = !pt.link;
+      link.href = pt.link || '#';
+      const set = f('set');
+      set.hidden = !pt.openSet;
+      set.textContent = pt.setLabel;
+      f('soon').hidden = !pt.soon;
+      f('nav').hidden = !pt.multi;
+      f('pos').textContent = pt.pos;
+    }
+
+    // title bar and filters
+    const zoomed = !!state.sel;
+    bar.querySelector<HTMLElement>('.hint')!.hidden = zoomed;
+    bar.querySelector<HTMLElement>('.ttl')!.hidden = !zoomed;
+    bar.querySelector<HTMLElement>('.tt')!.textContent = v.title;
+    bar.querySelector<HTMLElement>('.ttl .ts2')!.textContent = v.sub;
+    bar.querySelectorAll<HTMLElement>('.pf').forEach((b) => {
+      const [k, id] = (b.dataset.sel || '').split(':');
+      b.setAttribute('aria-pressed', String(!!state.sel && state.sel.k === k && state.sel.id === id));
+    });
+  }
+
+  const set = (next: Partial<SkyState>, hash = true) => {
+    state = { ...state, ...next };
+    render();
+    if (hash) {
+      const h = state.plate ? `#${state.plate}` : ' ';
+      history.replaceState(null, '', h === ' ' ? location.pathname + location.search : h);
+    }
+  };
+  const openPlate = (id: string, fromStrip = false) => {
+    if (!pieces.has(id)) return;
+    set({ plate: id, fromStrip });
+  };
+
+  // clicks inside the sky
+  stage.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const act = t.closest<HTMLElement>('[data-act]');
+    if (act) {
+      e.preventDefault();
+      const a = act.dataset.act;
+      const pt = view().plate;
+      if (a === 'close') set({ plate: null, fromStrip: false });
+      else if (a === 'prev' && pt) openPlate(pt.prev);
+      else if (a === 'next' && pt) openPlate(pt.next);
+      else if (a === 'set' && pt?.openSet) set({ sel: { k: 'project', id: pt.openSet }, plate: null });
+      return;
+    }
+    const pc = t.closest<HTMLElement>('.pc');
+    if (pc) {
+      if (pc.dataset.on === '1' && t.closest('video')) return; // let the video controls work
+      e.preventDefault();
+      if (pc.dataset.on !== '1') openPlate(pc.dataset.id!);
+      return;
+    }
+    const lab = t.closest<HTMLElement>('button.pl');
+    if (lab) set({ sel: { k: 'project', id: lab.dataset.project! }, plate: null });
+  });
+
+  // the title bar: back and filters
+  bar.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-act="back"]')) return set({ sel: null, plate: null });
+    const pf = t.closest<HTMLElement>('.pf');
+    if (pf) {
+      const [k, id] = (pf.dataset.sel || '').split(':') as ['collection' | 'practice', string];
+      const on = !!state.sel && state.sel.k === k && state.sel.id === id;
+      set({ sel: on ? null : { k, id }, plate: null });
+    }
+  });
+
+  // the first-look strip opens a piece's plate (and the link scrolls down to the sky)
+  document.querySelectorAll<HTMLElement>('.si[data-open]').forEach((el) =>
+    el.addEventListener('click', () => openPlate(el.dataset.open!, true)),
+  );
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (state.plate) set({ plate: null });
+    else if (state.sel) set({ sel: null });
+  });
+
+  phone.addEventListener('change', () => render());
+
+  // open a plate straight from a link like /#koi-pond
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && pieces.has(id)) {
+      state = { ...state, plate: id, fromStrip: true };
+      render();
+      stage.scrollIntoView({ block: 'start' });
+    }
+  };
+  render();
+  fromHash();
+  window.addEventListener('hashchange', fromHash);
+}

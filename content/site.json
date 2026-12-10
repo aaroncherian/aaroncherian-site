@@ -1,0 +1,17 @@
+{
+  "name": "Aaron T. Cherian",
+  "tagline": "Science, engineering and art · Providence, Rhode Island",
+  "url": "https://aaroncherian.me",
+  "email": "aaron.cherian2@gmail.com",
+  "bio": "Aaron T. Cherian is Chief Scientific Officer at the FreeMoCap Foundation and holds a PhD in Bioengineering from Northeastern.",
+  "links": [
+    { "label": "GitHub", "href": "" },
+    { "label": "FreeMoCap Foundation", "href": "https://freemocap.org" },
+    { "label": "CV (PDF)", "href": "/cv.pdf" }
+  ],
+  "nav": [
+    { "label": "About", "href": "/#about" },
+    { "label": "CV", "href": "/cv.pdf" }
+  ],
+  "description": "Aaron T. Cherian — research tinkerer, engineer and artist. Motion capture, scientific explainers, maps, photography and woodwork."
+}

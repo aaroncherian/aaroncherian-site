@@ -1,0 +1,60 @@
+---
+kicker: Making · Design
+lede: A low-cost, modular laboratory for the lunar surface, with a lid that doubles as its satellite dish.
+hero: orpheus/orpheus-hero
+heroRatio: "16:10"
+facts:
+  - { label: "Course", value: "Design of Space Systems" }
+  - { label: "Year", value: "2019" }
+  - { label: "Role", value: "[Your role on the team]" }
+  - { label: "Tools", value: "CAD · 3D printing · Arduino · stepper motors" }
+  - { label: "Concepts", value: "Light tracking with photoresistors · Linear actuation · Parabolic antennas" }
+---
+
+<Section id="idea" title="The idea" kicker="01">
+Sending an experiment to the Moon is usually out of reach for a small research group. Orpheus is a shared, modular lab that runs experiments on the lunar surface and sends the data home itself. Our test case was deploying a MEMS seismometer.
+
+<Figure src="orpheus/science" caption="Fig. 1 — What Orpheus is for." ratio="16:9" />
+</Section>
+
+<Section id="how" title="How it works" kicker="02">
+The lid is a parabolic dish. Every so often it tilts to line up with a ground station on Earth and transmits what the experiment has recorded. Solar panels and batteries share the load, so the lab keeps running through the long lunar night.
+
+<Figures cols={4}>
+  <Figure src="orpheus/deployment" caption="Fig. 2a — Deploy" ratio="1:1" />
+  <Figure src="orpheus/alignment" caption="Fig. 2b — Align with Earth" ratio="1:1" />
+  <Figure src="orpheus/transmission" caption="Fig. 2c — Transmit" ratio="1:1" />
+  <Figure src="orpheus/nighttime" caption="Fig. 2d — Night mode" ratio="1:1" />
+</Figures>
+</Section>
+
+<Section id="build" pieces="orpheus-prototype" title="The build" kicker="03" layout="essay">
+For the build project we prototyped the communications system at full size: a metal frame with a 3D-printed parabolic lid designed in CAD. Photoresistors on the dish measure light intensity, and an Arduino uses those readings to find a phone flashlight standing in for Earth and angle the lid toward it.
+
+<Note label="Why a flashlight?">[A sentence on what the flashlight stands in for, and how the photoresistor readings turn into a direction.]</Note>
+
+<Figure src="orpheus/build-concept" caption="Fig. 3 — Build project concept art." ratio="16:9" />
+</Section>
+
+<Section id="actuators" title="Custom actuators" kicker="04">
+Commercial linear actuators with enough travel cost more than our budget allowed, so I designed and 3D-printed our own. There's one stepper motor on each of the lid's four sides, and each raises or lowers its side until the dish points where it should.
+
+<Figure src="orpheus/linear-actuators" caption="Fig. 4 — One actuator per side of the lid." ratio="4:3" />
+</Section>
+
+<Section id="workflow" title="Workflow" kicker="05">
+<Figures cols={3}>
+  <Figure src="orpheus/workflow" caption="Fig. 5a — [Caption]" ratio="4:3" />
+  <Figure src="orpheus/build-real-1" caption="Fig. 5b — [Caption]" ratio="4:3" />
+  <Figure src="orpheus/build-real-2" caption="Fig. 5c — [Caption]" ratio="4:3" />
+</Figures>
+</Section>
+
+<Section id="graphics" pieces="orpheus-modes" title="The graphics" kicker="06" layout="essay">
+I also designed the Orpheus logo and the concept animations above. The goal was for each operating mode to make sense at a glance, so the presenter could talk about the science instead of explaining the slide.
+
+<Figures cols={2}>
+  <Figure src="orpheus/logo-final" caption="Fig. 6a — Final logo" ratio="4:3" />
+  <Figure src="orpheus/logo-drafts" caption="Fig. 6b — Seven drafts" ratio="4:3" />
+</Figures>
+</Section>

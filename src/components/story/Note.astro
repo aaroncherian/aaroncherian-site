@@ -1,0 +1,9 @@
+---
+// <Note label="Why a flashlight?">…</Note> — a small boxed aside.
+interface Props { label?: string }
+const { label } = Astro.props;
+---
+<aside class="note">
+  {label && <span class="k">{label}</span>}
+  <div><slot /></div>
+</aside>

@@ -1,0 +1,51 @@
+---
+import '../styles/site.css';
+import { loadSite } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const site = loadSite();
+const { title, description } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : site.name;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description ?? site.description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description ?? site.description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hd">
+        <div class="idb">
+          <a class="nm" href="/">{site.name}</a>
+          <span class="tag">{site.tagline}</span>
+        </div>
+        <nav aria-label="Main" class="mn">
+          {site.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+          <a href={`mailto:${site.email}`}>Contact</a>
+        </nav>
+      </header>
+
+      <slot />
+
+      <footer id="about" class="ft">
+        <p>{site.bio}</p>
+        <div>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          {site.links.map((l) => (l.href ? <a href={l.href}>{l.label}</a> : <span>{l.label}</span>))}
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

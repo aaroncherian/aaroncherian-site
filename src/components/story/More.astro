@@ -1,0 +1,7 @@
+---
+// <More href="https://…">Read the guide →</More>
+interface Props { href: string }
+const { href } = Astro.props;
+const external = /^https?:/.test(href);
+---
+<a class="more" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}><slot /></a>

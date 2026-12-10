@@ -1,0 +1,61 @@
+// Turns media files (found by src/lib/content.ts) into URLs the browser can load.
+// Photos are resized and converted to WebP at build time; GIFs, SVGs and videos are served as they are.
+
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import type { MediaFile, MediaItem } from './content';
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/media/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true },
+);
+const files = import.meta.glob<string>(
+  '/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V,pdf,PDF}',
+  { eager: true, query: '?url', import: 'default' },
+);
+
+export interface Img {
+  src: string;
+  full: string;
+  width: number;
+  height: number;
+}
+
+/** A small version for the sky and a large one for plates and pages. */
+export async function img(file: MediaFile | undefined, small = 480, large = 1800): Promise<Img | null> {
+  if (!file) return null;
+  const key = '/' + file.rel;
+  const meta = images[key]?.default;
+  if (meta) {
+    const s = await getImage({ src: meta, width: Math.min(small, meta.width), format: 'webp' });
+    const l = await getImage({ src: meta, width: Math.min(large, meta.width), format: 'webp' });
+    return { src: s.src, full: l.src, width: meta.width, height: meta.height };
+  }
+  const url = files[key];
+  if (url) return { src: url, full: url, width: file.width ?? 1000, height: file.height ?? 1000 };
+  return null;
+}
+
+export function fileUrl(file: MediaFile | undefined): string | null {
+  if (!file) return null;
+  return files['/' + file.rel] ?? null;
+}
+
+export interface Shown {
+  img: Img | null;
+  video: string | null;
+  ratio: number;
+}
+
+export async function show(item: MediaItem | undefined, fallbackRatio: number, small?: number, large?: number): Promise<Shown> {
+  const i = await img(item?.still, small, large);
+  const video = fileUrl(item?.video);
+  const ratio = i && i.width && i.height ? i.width / i.height : fallbackRatio;
+  return { img: i, video, ratio };
+}
+
+const KIND_LABEL: Record<string, string> = {
+  photo: 'Photo', map: 'Map', video: 'Video', gif: 'GIF', illustration: 'Illustration', poster: 'Poster',
+  explainer: 'Explainer', essay: 'Essay', card: 'Card', image: 'Image', render: 'Render', print: 'Print',
+};
+export const kindLabel = (k: string) => KIND_LABEL[k] ?? k.charAt(0).toUpperCase() + k.slice(1);

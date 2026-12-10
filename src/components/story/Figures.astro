@@ -1,0 +1,6 @@
+---
+// <Figures cols={2}> <Figure … /> <Figure … /> </Figures> — a grid of figures.
+interface Props { cols?: number }
+const { cols = 2 } = Astro.props;
+---
+<div class="figs" style={`--cols:${cols}`}><slot /></div>

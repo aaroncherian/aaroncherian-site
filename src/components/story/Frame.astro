@@ -1,0 +1,38 @@
+---
+// One picture (or video) in a gold frame, with an optional label underneath.
+// Shows a labelled placeholder until the file is in media/.
+import type { MediaItem } from '../../lib/content';
+import { show } from '../../lib/media';
+
+interface Props {
+  item?: MediaItem;
+  ratio: number;
+  alt: string;
+  placeholder: string;
+  label?: string;
+  sub?: string;
+  big?: boolean;
+}
+const { item, ratio, alt, placeholder, label, sub, big } = Astro.props;
+const m = await show(item, ratio, big ? 1600 : 900, 2000);
+const r = m.ratio;
+---
+<figure class="frm">
+  <div class="fr">
+    <div class={`sl${m.video ? ' v' : ''}`} style={`aspect-ratio:${r.toFixed(4)}`}>
+      {m.video ? (
+        <video src={m.video} poster={m.img?.full} controls muted loop playsinline preload="metadata"></video>
+      ) : m.img ? (
+        <img src={m.img.src} width={m.img.width} height={m.img.height} alt={alt} loading="lazy" decoding="async" />
+      ) : (
+        <span class="ph">{placeholder}</span>
+      )}
+    </div>
+  </div>
+  {(label || sub) && (
+    <figcaption class="lb">
+      {label && <b>{label}</b>}
+      {sub && <i>{sub}</i>}
+    </figcaption>
+  )}
+</figure>
