@@ -59,7 +59,7 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
       <div class="main">
         <div class="set" style={`--cols:${setCols}`}>
           {one.media.map((m, i) => (
-            <Frame item={m} ratio={one.ratio} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} />
+            <Frame item={m} ratio={one.ratio} cell={one.ratio} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} />
           ))}
         </div>
       </div>

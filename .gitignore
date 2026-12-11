@@ -5,3 +5,6 @@ dist/
 .env
 .env.*
 npm-debug.log*
+
+# pages of PDFs in media/, drawn as images (made again automatically)
+media-cache/

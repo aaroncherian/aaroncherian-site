@@ -8,6 +8,7 @@ import path from 'node:path';
 import { loadContent, PAGES_DIR, resolveMedia, type Issue } from '../src/lib/content';
 import { skyPositions } from '../src/lib/skydata';
 import { desktopOverlaps } from '../src/lib/sky/place';
+import { renderPdfs } from './lib/pdf';
 
 const args = new Set(process.argv.slice(2));
 const quiet = args.has('--quiet');
@@ -17,6 +18,7 @@ const tty = process.stdout.isTTY;
 const c = (code: number, s: string) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const red = (s: string) => c(31, s), yellow = (s: string) => c(33, s), dim = (s: string) => c(2, s), green = (s: string) => c(32, s), bold = (s: string) => c(1, s);
 
+await renderPdfs(process.cwd(), (s) => (!quiet || s.includes('!')) && console.log(s)); // PDFs in media/ → images in media-cache/
 const content = loadContent();
 const issues: Issue[] = [...content.issues];
 

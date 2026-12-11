@@ -7,6 +7,7 @@ import path from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { imageSize } from 'image-size';
 import { z } from 'zod';
+import { CACHE_DIR, renderedPages } from '../../scripts/lib/pdf';
 import { CODE_OF, PRACTICES, type Code, type PracticeId, type ProjectType } from './sky/types';
 
 export const ROOT = process.cwd();
@@ -44,6 +45,9 @@ export interface MediaItem {
   name: string; // as written in the spreadsheet
   still?: MediaFile; // image (or GIF/SVG)
   video?: MediaFile;
+  pdf?: MediaFile; // when the picture comes from a PDF (its pages are drawn into media-cache/)
+  page?: number; // which page of that PDF
+  pdfPending?: boolean; // the PDF is there but hasn't been turned into images yet
   expected: string; // where it is looked for, for messages
 }
 
@@ -228,7 +232,8 @@ export function resolveMedia(projectId: string, name: string): MediaItem {
   const extGiven = path.extname(base).slice(1).toLowerCase();
   const stem = (extGiven ? base.slice(0, -(extGiven.length + 1)) : base).toLowerCase();
   const files = mediaIndex.get(folder) ?? [];
-  const item: MediaItem = { name, expected: `media/${folder}/${extGiven ? base : base + '.jpg (or .png, .webp, .gif, .mp4…)'}` };
+  const item: MediaItem = { name, expected: `media/${folder}/${extGiven ? base : base + '.jpg (or .png, .pdf, .gif, .mp4…)'}` };
+  let pdfStem = '';
   for (const f of files) {
     const ext = path.extname(f).slice(1).toLowerCase();
     const fstem = f.slice(0, f.length - ext.length - 1).toLowerCase();
@@ -238,8 +243,32 @@ export function resolveMedia(projectId: string, name: string): MediaItem {
     const rel = path.relative(ROOT, abs).split(path.sep).join('/');
     if (IMAGE_EXT.includes(ext) && !item.still) item.still = { abs, rel, ext, ...measure(abs) };
     if (VIDEO_EXT.includes(ext) && !item.video) item.video = { abs, rel, ext };
+    if (ext === 'pdf' && !item.pdf) { item.pdf = { abs, rel, ext }; pdfStem = f.slice(0, -4); }
+  }
+  if (!item.still && item.pdf) {
+    const pages = renderedPages(pdfCacheFolder(item.pdf.abs), pdfStem);
+    if (pages.length) item.still = fileFor(pages[0]);
+    else item.pdfPending = true;
   }
   return item;
+}
+
+/** Where the pages of a PDF in media/ are drawn: the same folder under media-cache/pdf/. */
+function pdfCacheFolder(pdfAbs: string): string {
+  return path.join(ROOT, CACHE_DIR, 'pdf', path.relative(MEDIA_DIR, path.dirname(pdfAbs)));
+}
+
+function fileFor(abs: string): MediaFile {
+  return { abs, rel: path.relative(ROOT, abs).split(path.sep).join('/'), ext: path.extname(abs).slice(1).toLowerCase(), ...measure(abs) };
+}
+
+/** Like resolveMedia, but a PDF with several pages becomes one item per page (a set). */
+export function resolveMediaAll(projectId: string, name: string): MediaItem[] {
+  const item = resolveMedia(projectId, name);
+  if (!item.pdf || item.pdfPending || !item.still || item.still.abs.startsWith(MEDIA_DIR + path.sep)) return [item];
+  const pages = renderedPages(pdfCacheFolder(item.pdf.abs), path.basename(item.pdf.abs).slice(0, -4));
+  if (pages.length < 2) return [{ ...item, page: 1 }];
+  return pages.map((p, i) => ({ name: `${name} p${i + 1}`, still: fileFor(p), pdf: item.pdf, page: i + 1, expected: item.expected }));
 }
 
 // ---------- row shapes ----------
@@ -295,14 +324,18 @@ function signature(): string {
   for (const f of Object.values(FILES)) parts.push(fs.existsSync(f) ? String(fs.statSync(f).mtimeMs) : '-');
   const walk = (dir: string) => {
     if (!fs.existsSync(dir)) return;
-    parts.push(dir + fs.statSync(dir).mtimeMs);
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) if (ent.isDirectory()) walk(path.join(dir, ent.name));
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, ent.name);
+      if (ent.isDirectory()) walk(p);
+      else parts.push(p + fs.statSync(p).mtimeMs); // a file replaced under the same name counts too
+    }
   };
   walk(MEDIA_DIR);
+  walk(path.join(ROOT, CACHE_DIR));
   return parts.join('|');
 }
 
-/** loadContent(), but reused while nothing in content/ or media/ has changed. */
+/** loadContent(), but reused while nothing in content/, media/ or media-cache/ has changed. */
 export function getContent(): Content {
   const sig = signature();
   if (!cached || cached.sig !== sig) cached = { sig, content: loadContent() };
@@ -400,7 +433,7 @@ export function loadContent(): Content {
     const cols = splitList(v.collections);
     for (const c of cols) if (!collection[c]) at('error', `collection "${c}" isn't in collections.csv (known: ${collections.map((x) => x.id).join(', ')}).`);
 
-    const media = v.media.split('|').map((s) => s.trim()).filter(Boolean).map((n) => resolveMedia(v.project, n));
+    const media = v.media.split('|').map((s) => s.trim()).filter(Boolean).flatMap((n) => resolveMediaAll(v.project, n));
     const first = media[0];
     const measured = first?.still?.width && first.still.height ? first.still.width / first.still.height : null;
     const written = parseRatio(v.ratio);
@@ -410,7 +443,8 @@ export function loadContent(): Content {
     }
     if (!media.length) at('todo', `no media listed yet (it shows as a placeholder).`);
     for (const m of media) {
-      if (!m.still && !m.video) at('todo', `media "${m.name}" not found yet: add ${m.expected}`);
+      if (m.pdfPending) at('warning', `${m.pdf!.rel} hasn't been turned into images yet; it happens on npm run dev, check or build.`);
+      else if (!m.still && !m.video) at('todo', `media "${m.name}" not found yet: add ${m.expected}`);
       else if (m.video && !m.still) at('warning', `${m.video.rel} has no still image; add one with the same name (e.g. .jpg) for the sky and as the video poster.`);
     }
 

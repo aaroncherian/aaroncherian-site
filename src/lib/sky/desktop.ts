@@ -244,8 +244,10 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
       ptTop = 2 + Math.max(0, (49 - Math.max(th, 30)) / 2);
       const cell = (i: number) => [x0 + (i % cols) * (w + 2.2) + w / 2, ptTop + Math.floor(i / cols) * (h + 2.2) + h / 2];
       const c0 = cell(0);
+      // each image keeps its own shape: one taller than the first is narrowed to fit its cell
+      const wj = (j: number) => Math.min(w, (w * fk(r)) / fk(pc.setRatios[j] ?? r));
       pieces[plate] = { ...pos(c0[0], c0[1], w, 1), cap: 0, on: true };
-      for (let j = 1; j < cnt; j++) { const c = cell(j); extras[`${plate}:${j}`] = pos(c[0], c[1], w, 1); }
+      for (let j = 1; j < cnt; j++) { const c = cell(j); extras[`${plate}:${j}`] = pos(c[0], c[1], wj(j), 1); }
     } else {
       const pw = Math.min(58, 49 / fk(r)), h = pw * fk(r);
       ptTop = 2 + Math.max(0, (49 - Math.max(h, 30)) / 2);

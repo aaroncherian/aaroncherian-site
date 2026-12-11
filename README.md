@@ -65,11 +65,11 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `practices` | One or more of science, engineering, art | `engineering, art` |
 | `collections` | Collection ids from collections.csv, separated by commas (optional) | `design-graphics, explainers` |
 | `kind` | What it is; used for the placeholder label | `photo`, `map`, `video`, `gif`, `poster`, `card`… |
-| `media` | File name(s) in `media/<project>/`. Several separated by `\|` make a **set** (the first is the cover) | `card-1\|card-2\|card-backs` |
+| `media` | File name(s) in `media/<project>/`, without the extension. Several separated by `\|` make a **set** (the first is the cover) | `card-1\|card-2\|card-back` |
 | `ratio` | Shape as width x height. Only needed until the image is in; after that the image's own shape is used | `3x4`, `16x9` |
 | `strip` | 1–6 to show it in the first-look strip at the top, in that order (optional) | `2` |
 | `section` | The section of its project page to link to (story projects) | `cards` |
-| `set_note` | Line shown on a set's plate (optional) | `A set of 6 cards` |
+| `set_note` | Line shown on a set's plate (optional) | `Six cards and the back they share` |
 | `set_cols` | How many columns a set opens in (optional) | `2` |
 | `link` | An outside link shown on its plate, like a PDF or the live explainer (optional) | `https://…` |
 | `year` | Optional | `2019` |
@@ -78,6 +78,8 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `hidden` | `yes` to leave it out of the site without deleting the row | |
 
 **Videos:** put the video and a still image with the same name side by side (`gait.mp4` and `gait.jpg`) and write `gait` in `media`. The still is used on the sky; the video plays on the plate. **GIFs** and **SVGs** are used as they are; photos are resized and turned into WebP for you, so you can drop in full-size originals.
+
+**PDFs** work too: drop in `card-1.pdf` and write `card-1`, the same as a picture. The site draws each page as an image (into `media-cache/`, which is made again automatically and isn't saved to git) before `npm run dev`, `check` and `build`, and again whenever you add or replace a PDF while `npm run dev` is running. A PDF with several pages becomes a set, one image per page. The PDF file itself isn't put on the site; to offer it as a download, put it in `public/` and link to it in `link`. If a set mixes shapes (five wide cards and one tall one), the tall one is shrunk to fit the row instead of stretching it.
 
 ### projects.csv
 
@@ -175,6 +177,7 @@ Then point `aaroncherian.me` at the host (it's currently on Squarespace, so the 
 | `src/lib/sky/desktop.ts`, `phone.ts` | The layout for every state (overview, grid, constellation, plate). Pure functions, also run at build time for the first paint |
 | `src/scripts/sky.ts` | In the browser: state, clicks, and applying the layout to the page |
 | `src/lib/media.ts` | Media URLs; photos are resized with Astro's image service |
+| `scripts/lib/pdf.ts` | Draws the pages of PDFs in `media/` as PNGs in `media-cache/` (run by `check`, and by `astro.config.mjs` for dev and build) |
 | `src/pages/index.astro` | The homepage |
 | `src/pages/projects/[id].astro` | Project pages, from `content/pages/*.mdx` and `src/components/story/*` |
 | `scripts/` | `check`, `add` and `layout` |

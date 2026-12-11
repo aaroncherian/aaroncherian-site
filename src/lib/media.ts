@@ -6,11 +6,13 @@ import { getImage } from 'astro:assets';
 import type { MediaFile, MediaItem } from './content';
 
 const images = import.meta.glob<{ default: ImageMetadata }>(
-  '/media/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  // media-cache/ holds the pages of PDFs, drawn as PNGs (see scripts/lib/pdf.ts)
+  ['/media/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', '/media-cache/**/*.png'],
   { eager: true },
 );
+// PDFs aren't listed: they're shown as their drawn pages, so the PDF files themselves aren't shipped
 const files = import.meta.glob<string>(
-  '/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V,pdf,PDF}',
+  '/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V}',
   { eager: true, query: '?url', import: 'default' },
 );
 

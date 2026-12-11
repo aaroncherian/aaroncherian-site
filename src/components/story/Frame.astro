@@ -12,14 +12,16 @@ interface Props {
   label?: string;
   sub?: string;
   big?: boolean;
+  cell?: number; // in a set: the shape of the first image. A taller image sits inside that shape instead of stretching the row
 }
-const { item, ratio, alt, placeholder, label, sub, big } = Astro.props;
+const { item, ratio, alt, placeholder, label, sub, big, cell } = Astro.props;
 const m = await show(item, ratio, big ? 1600 : 900, 2000);
 const r = m.ratio;
+const fit = !!cell && !!m.img && !m.video && r < cell * 0.9;
 ---
 <figure class="frm">
   <div class="fr">
-    <div class={`sl${m.video ? ' v' : ''}`} style={`aspect-ratio:${r.toFixed(4)}`}>
+    <div class={`sl${m.video ? ' v' : ''}${fit ? ' fit' : ''}`} style={`aspect-ratio:${(fit ? cell! : r).toFixed(4)}`}>
       {m.video ? (
         <video src={m.video} poster={m.img?.full} controls muted loop playsinline preload="metadata"></video>
       ) : m.img ? (

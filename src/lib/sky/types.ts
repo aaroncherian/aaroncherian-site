@@ -29,6 +29,7 @@ export interface SkyPiece {
   ratio: number; // width / height of the first image
   setCount: number; // how many images (1 = single piece, more = a set)
   setCols: number;
+  setRatios: number[]; // width / height of each image in the set (the grid is sized by the first)
   setNote: string;
   description: string;
   href: string; // project page (+ #section), or ''

@@ -34,6 +34,7 @@ export function buildSkyData(content: Content): SkyData {
         ratio: +p.ratio.toFixed(4),
         setCount,
         setCols: p.setCols ?? (p.ratio >= 1.2 ? 2 : 3),
+        setRatios: p.media.map((m) => (m.still?.width && m.still?.height ? +(m.still.width / m.still.height).toFixed(4) : +p.ratio.toFixed(4))),
         setNote: p.setNote ?? '',
         description: p.description ?? '',
         href,

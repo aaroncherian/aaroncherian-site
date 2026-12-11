@@ -96,7 +96,8 @@ export function computePhone(data: SkyData, state: SkyState): View {
       const cell = (i: number) => [x0 + (i % cols) * (w + 3) + w / 2, Y0 + 13 + Math.floor(i / cols) * (h + 3) + h / 2];
       const c0 = cell(0);
       P[plate] = { x: c0[0], yu: c0[1], w, o: 1, cap: 0, on: true };
-      for (let j = 1; j < pc.setCount; j++) { const c = cell(j); X[`${plate}:${j}`] = { x: c[0], yu: c[1], w, o: 1 }; }
+      const wj = (j: number) => Math.min(w, (w * fk(r)) / fk(pc.setRatios[j] ?? r)); // taller images narrowed to fit the cell
+      for (let j = 1; j < pc.setCount; j++) { const c = cell(j); X[`${plate}:${j}`] = { x: c[0], yu: c[1], w: wj(j), o: 1 }; }
     } else {
       P[plate] = { x: 50, yu: Y0 + 13 + h / 2, w, o: 1, cap: 0, on: true };
     }
