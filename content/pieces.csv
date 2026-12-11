@@ -1,11 +1,11 @@
 id,title,project,practices,collections,kind,media,ratio,strip,section,set_note,set_cols,link,year,alt,description,hidden,focus ,zoom
 pixel-to-3d,From a pixel to 3D,freemocap,"science, art",explainers,explainer,pixel-to-3d,16x9,2,pixel,,,,,,,,,
-skelly-guide,Skelly's Guide to FreeMoCap,freemocap,"science, art",explainers,poster,skelly-guide-cover,3x4,,guide,Cover and 2 pages,3,,,,,,45 48,4.25
-gait-validation,Gait validation,freemocap,science,,video,gait-validation,16x9,6,validation,,,,,,,,30  33,1.5
-balance-validation,Balance validation,freemocap,science,,video,balance-validation,16x9,,validation,,,,,,,,35  80,4.5
-calibration,calibration-example,freemocap,science,,video,calibration-example,16x9,,validation,,,,,,,,95 50 ,3
+skelly-guide,Skelly's Guide to FreeMoCap,freemocap,"science, art",explainers,poster,skelly-guide-cover,3x4,,guide,Cover and 2 pages,3,,,,,,46.2 48.4,4.25
+gait-validation,Gait validation,freemocap,science,,video,gait-validation,16x9,6,validation,,,,,,,,37.5 44.3,1.5
+balance-validation,Balance validation,freemocap,science,,video,balance-validation,16x9,,validation,,,,,,,,36.9 73.3,4.5
+calibration,calibration-example,freemocap,science,,video,calibration-example,16x9,,validation,,,,,,,,86.6 50,3
 prosthetics-tracking,Prosthetics tracking,freemocap,science,,video,prosthetics-tracking,16x9,,validation,,,,,,,,,
-business-cards,Business cards,freemocap,art,design-graphics,card,card-1|card-2|card-3|card-4|card-5|card-6|card-back,,,cards,Six cards and the back they share,3,,,,,,80 50 ,
+business-cards,Business cards,freemocap,art,design-graphics,card,card-1|card-2|card-3|card-4|card-5|card-6|card-back,,,cards,Six cards and the back they share,3,,,,,,62.3 50,
 kinect-essay,The Kinect essay,freemocap,"science, art",explainers,essay,kinect-essay,4x3,,kinect,,,,,,,,,
 spectrometer,Spectrometer,spectrometer,"science, engineering",engineering-projects,gif,spectrometer_gif,4x3,,,,,,,,,1.5,,
 ,,,,,,,,,,,,,,,,,,
