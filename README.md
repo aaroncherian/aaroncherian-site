@@ -76,7 +76,7 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `alt` | A description of the image for screen readers (defaults to the title) | |
 | `description` | A line or two shown on its plate | |
 | `hidden` | `yes` to leave it out of the site without deleting the row | |
-| `focus` | Which part of the picture the circle shows: % across, then % down. `50 50` (or blank) is the middle; `0` across is the left edge. Words work too: `left`, `top right` (optional) | `35 50` |
+| `focus` | The point of the picture that goes in the middle of the circle: % across from the left, then % down from the top. Blank is the middle (`50 50`). Words work too: `left`, `top right`. The circle never shows past the picture's edge (optional) | `84 54` |
 | `zoom` | How close in the circle is: `1` (or blank) fits the whole picture, `2` is twice as close (optional) | `1.8` |
 
 `focus` and `zoom` only change the circle on the sky: hovering or opening a piece always shows the whole picture or video. They're the last two columns; if your `pieces.csv` doesn't have them yet, type `focus` and `zoom` into the next two empty cells of the header row.

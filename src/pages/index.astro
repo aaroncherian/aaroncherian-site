@@ -6,7 +6,7 @@ import '../styles/sky.css';
 import { getContent } from '../lib/content';
 import { buildSkyData } from '../lib/skydata';
 import { computeDesktop } from '../lib/sky/desktop';
-import { kindLabel, show } from '../lib/media';
+import { circleFraming, kindLabel, show } from '../lib/media';
 import { PRACTICES, regionName } from '../lib/sky/types';
 
 const content = getContent();
@@ -34,6 +34,13 @@ const pos = (b: { x: number; y: number; w: number; o: number }) =>
   `left:${b.x.toFixed(2)}%;top:${b.y.toFixed(2)}%;width:${b.w.toFixed(2)}%;opacity:${b.o};pointer-events:${b.o ? 'auto' : 'none'}`;
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 const total = content.pieces.length;
+
+// the focus and zoom columns: where each circle on the sky is centred, and how close in it is
+const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: number) => {
+  if (!p.focus && !p.zoom) return '';
+  const f = circleFraming(ratio, p.focus, p.zoom ?? 1);
+  return `;--fx:${f.fx}%;--fy:${f.fy}%${p.zoom ? `;--z:${p.zoom}` : ''}`;
+};
 ---
 <Base>
   <section class="strip" aria-label="A look at everything">
@@ -87,7 +94,7 @@ const total = content.pieces.length;
       })}
 
       {shown.map(({ p, main }) => (
-        <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)}${p.focus ? `;--fx:${p.focus.x}%;--fy:${p.focus.y}%` : ''}${p.zoom ? `;--z:${p.zoom}` : ''}`}>
+        <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)}${framing(p, main.ratio)}`}>
           <div class="fr">
             <div class={`sl${main.video ? ' v' : ''}`}>
               {main.img ? (
