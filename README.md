@@ -77,7 +77,7 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `description` | A line or two shown on its plate | |
 | `hidden` | `yes` to leave it out of the site without deleting the row | |
 
-**Videos:** put the video and a still image with the same name side by side (`gait.mp4` and `gait.jpg`) and write `gait` in `media`. The still is used on the sky; the video plays on the plate. **GIFs** and **SVGs** are used as they are; photos are resized and turned into WebP for you, so you can drop in full-size originals.
+**Videos:** drop in `gait.mp4` and write `gait` in `media`. The site makes a small, silent loop of it (up to 20 seconds) that moves on the sky and in the strip like a GIF, plus a still frame shown while it loads; the full video, with sound and controls, plays when the piece is opened and on its project page. Both are made into `media-cache/` automatically, like PDF pages. To choose the still yourself, put an image with the same name beside it (`gait.jpg`); to use your own GIF on the sky instead of the made loop, put `gait.gif` beside it. `npm run check` lists any file in `media/` that no row uses yet. **GIFs** and **SVGs** are used as they are; photos are resized and turned into WebP for you, so you can drop in full-size originals.
 
 **PDFs** work too: drop in `card-1.pdf` and write `card-1`, the same as a picture. The site draws each page as an image (into `media-cache/`, which is made again automatically and isn't saved to git) before `npm run dev`, `check` and `build`, and again whenever you add or replace a PDF while `npm run dev` is running. A PDF with several pages becomes a set, one image per page. The PDF file itself isn't put on the site; to offer it as a download, put it in `public/` and link to it in `link`. If a set mixes shapes (five wide cards and one tall one), the first image sets the size and every other image gets the same area, so a card turned on its side comes out the same size as the rest; a row is as tall as its tallest image.
 
@@ -177,7 +177,7 @@ Then point `aaroncherian.me` at the host (it's currently on Squarespace, so the 
 | `src/lib/sky/desktop.ts`, `phone.ts` | The layout for every state (overview, grid, constellation, plate). Pure functions, also run at build time for the first paint |
 | `src/scripts/sky.ts` | In the browser: state, clicks, and applying the layout to the page |
 | `src/lib/media.ts` | Media URLs; photos are resized with Astro's image service |
-| `scripts/lib/pdf.ts` | Draws the pages of PDFs in `media/` as PNGs in `media-cache/` (run by `check`, and by `astro.config.mjs` for dev and build) |
+| `scripts/lib/stills.ts` | Makes images from files the site can't show directly, into `media-cache/`: PDF pages (PNG), and a still and a small loop for each video (using a bundled ffmpeg). Run by `check`, and by `astro.config.mjs` for dev and build |
 | `src/pages/index.astro` | The homepage |
 | `src/pages/projects/[id].astro` | Project pages, from `content/pages/*.mdx` and `src/components/story/*` |
 | `scripts/` | `check`, `add` and `layout` |

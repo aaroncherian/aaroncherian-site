@@ -5,10 +5,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadContent, PAGES_DIR, resolveMedia, type Issue } from '../src/lib/content';
+import { loadContent, MEDIA_DIR, PAGES_DIR, resolveMedia, type Issue, type MediaItem } from '../src/lib/content';
 import { skyPositions } from '../src/lib/skydata';
 import { desktopOverlaps } from '../src/lib/sky/place';
-import { renderPdfs } from './lib/pdf';
+import { makeStills } from './lib/stills';
 
 const args = new Set(process.argv.slice(2));
 const quiet = args.has('--quiet');
@@ -18,9 +18,12 @@ const tty = process.stdout.isTTY;
 const c = (code: number, s: string) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const red = (s: string) => c(31, s), yellow = (s: string) => c(33, s), dim = (s: string) => c(2, s), green = (s: string) => c(32, s), bold = (s: string) => c(1, s);
 
-await renderPdfs(process.cwd(), (s) => (!quiet || s.includes('!')) && console.log(s)); // PDFs in media/ → images in media-cache/
+await makeStills(process.cwd(), (s) => (!quiet || s.includes('!')) && console.log(s)); // PDF pages and video stills → media-cache/
 const content = loadContent();
 const issues: Issue[] = [...content.issues];
+const used = new Set<string>(); // every media file something points at
+const use = (m: MediaItem) => [m.still, m.video, m.pdf].forEach((f) => f && used.add(path.resolve(f.abs)));
+content.pieces.forEach((p) => p.media.forEach(use));
 
 // project pages (content/pages/*.mdx)
 if (fs.existsSync(PAGES_DIR)) {
@@ -46,15 +49,30 @@ if (fs.existsSync(PAGES_DIR)) {
     for (const m of text.matchAll(/<Figure\b[^>]*\bsrc\s*=\s*"([^"]+)"/g)) {
       const src = m[1];
       const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
+      use(item);
       if (!item.still && !item.video) issues.push({ level: 'todo', file, line: lineOf(m.index!), message: `figure "${src}" not found yet: add ${item.expected}` });
     }
     const hero = text.match(/^hero:\s*["']?([^"'\n]+)["']?\s*$/m)?.[1]?.trim();
     if (hero && !content.piece[hero]) {
       const item = resolveMedia(id, hero);
+      use(item);
       if (!item.still && !item.video) issues.push({ level: 'todo', file, message: `hero "${hero}" not found yet: add ${item.expected}` });
     }
   }
 }
+
+// files in media/ that nothing uses yet
+const unused: string[] = [];
+const walkMedia = (dir: string) => {
+  if (!fs.existsSync(dir)) return;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name.startsWith('.')) continue;
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) walkMedia(p);
+    else if (!used.has(path.resolve(p))) unused.push('media/' + path.relative(MEDIA_DIR, p).split(path.sep).join('/'));
+  }
+};
+walkMedia(MEDIA_DIR);
 
 // does anything overlap on the desktop sky?
 const { inputs, desk } = skyPositions(content);
@@ -96,6 +114,10 @@ if (!quiet) {
   if (mediaTodos.length) {
     console.log(bold(`Media still to add: ${mediaTodos.length}`) + (showMedia ? '' : dim('  (npm run check -- --media to list them)')));
     if (showMedia) mediaTodos.forEach((i) => print(i, '·'));
+  }
+  if (unused.length) {
+    console.log(bold(`In media/ but not used yet: ${unused.length}`) + dim('  (list them in a row of pieces.csv, or remove them)'));
+    unused.forEach((f) => console.log(`  · ${f}`));
   }
   if (textTodos.length) {
     console.log(bold(`Descriptions still to write: ${textTodos.length}`) + (showAll ? '' : dim('  (npm run check -- --all to list them)')));

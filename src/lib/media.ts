@@ -6,13 +6,13 @@ import { getImage } from 'astro:assets';
 import type { MediaFile, MediaItem } from './content';
 
 const images = import.meta.glob<{ default: ImageMetadata }>(
-  // media-cache/ holds the pages of PDFs, drawn as PNGs (see scripts/lib/pdf.ts)
-  ['/media/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', '/media-cache/**/*.png'],
+  // media-cache/ holds PDF pages (PNG) and video stills (JPG), made by scripts/lib/stills.ts
+  ['/media/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}', '/media-cache/**/*.{png,jpg}'],
   { eager: true },
 );
 // PDFs aren't listed: they're shown as their drawn pages, so the PDF files themselves aren't shipped
 const files = import.meta.glob<string>(
-  '/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V}',
+  ['/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V}', '/media-cache/**/*.loop.mp4'],
   { eager: true, query: '?url', import: 'default' },
 );
 
@@ -45,7 +45,8 @@ export function fileUrl(file: MediaFile | undefined): string | null {
 
 export interface Shown {
   img: Img | null;
-  video: string | null;
+  video: string | null; // the full video, played when the piece is opened
+  loop: string | null; // a small silent loop that moves on the sky like a GIF
   ratio: number;
 }
 
@@ -53,7 +54,7 @@ export async function show(item: MediaItem | undefined, fallbackRatio: number, s
   const i = await img(item?.still, small, large);
   const video = fileUrl(item?.video);
   const ratio = i && i.width && i.height ? i.width / i.height : fallbackRatio;
-  return { img: i, video, ratio };
+  return { img: i, video, loop: fileUrl(item?.loop), ratio };
 }
 
 const KIND_LABEL: Record<string, string> = {

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Aaron T. Cherian \u2014 science, engineering and art. The sky homepage and project pages, built with Astro from a few spreadsheets.",
+  "description": "Aaron T. Cherian — science, engineering and art. The sky homepage and project pages, built with Astro from a few spreadsheets.",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "astro": "^7.5.0",
     "csv-parse": "^7.0.3",
     "csv-stringify": "^6.9.0",
