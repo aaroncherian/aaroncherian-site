@@ -182,6 +182,7 @@ Then point `aaroncherian.me` at the host (it's currently on Squarespace, so the 
 | `src/scripts/sky.ts` | In the browser: state, clicks, and applying the layout to the page |
 | `src/lib/media.ts` | Media URLs; photos are resized with Astro's image service |
 | `scripts/lib/stills.ts` | Makes images from files the site can't show directly, into `media-cache/`: PDF pages (PNG), and a still and a small loop for each video (using a bundled ffmpeg). Run by `check`, and by `astro.config.mjs` for dev and build |
+| `scripts/media.ts` | Runs the above (and the circle loops) in its own process; `npm run dev` and `npm run build` call it, and `npm run media` runs it by hand |
 | `src/pages/index.astro` | The homepage |
 | `src/pages/projects/[id].astro` | Project pages, from `content/pages/*.mdx` and `src/components/story/*` |
 | `scripts/` | `check`, `add` and `layout` |

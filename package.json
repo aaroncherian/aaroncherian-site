@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Aaron T. Cherian — science, engineering and art. The sky homepage and project pages, built with Astro from a few spreadsheets.",
+  "description": "Aaron T. Cherian \u2014 science, engineering and art. The sky homepage and project pages, built with Astro from a few spreadsheets.",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -13,7 +13,8 @@
     "preview": "astro preview",
     "check": "tsx scripts/check.ts",
     "add": "tsx scripts/add.ts",
-    "layout": "tsx scripts/layout.ts"
+    "layout": "tsx scripts/layout.ts",
+    "media": "tsx scripts/media.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
