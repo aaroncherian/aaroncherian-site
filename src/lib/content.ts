@@ -72,6 +72,8 @@ export interface Piece {
   alt: string;
   description?: string;
   hidden: boolean;
+  focus?: { x: number; y: number }; // which part of the picture the circle shows, % across and down (50 50 = middle)
+  zoom?: number; // how close in the circle is (1 = the whole picture fits)
   line: number;
 }
 
@@ -304,6 +306,8 @@ const PieceRow = z.object({
   alt: z.string().default(''),
   description: z.string().default(''),
   hidden: z.string().default(''),
+  focus: z.string().default(''),
+  zoom: z.string().default(''),
 });
 
 const ProjectRow = z.object({
@@ -479,6 +483,30 @@ export function loadContent(): Content {
       else setCols = n;
     }
     if (!v.description) at('todo', `no description yet.`);
+    // framing of the circle: focus = "across down" in % (words left/right/top/bottom/centre work too), zoom = 1–5
+    let focus: Piece['focus'];
+    if (v.focus) {
+      const words: Record<string, [number?, number?]> = { left: [0], right: [100], top: [, 0], bottom: [, 100], center: [50, 50], centre: [50, 50], middle: [50, 50] };
+      let x: number | undefined, y: number | undefined;
+      const nums = v.focus.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+      if (nums.length) [x, y] = nums;
+      for (const w of v.focus.toLowerCase().match(/[a-z]+/g) ?? []) {
+        const hit = words[w];
+        if (hit) { x = hit[0] ?? x; y = hit[1] ?? y; }
+      }
+      if (x === undefined && y === undefined) at('warning', `focus should be two numbers, % across and % down, like "40 50" (got "${v.focus}"); ignoring it.`);
+      else {
+        const clamp = (n: number) => Math.min(100, Math.max(0, n));
+        if ([x, y].some((n) => n !== undefined && (n < 0 || n > 100))) at('warning', `focus numbers are percentages, 0–100 (got "${v.focus}").`);
+        focus = { x: clamp(x ?? 50), y: clamp(y ?? 50) };
+      }
+    }
+    let zoom: number | undefined;
+    if (v.zoom) {
+      const z = Number(v.zoom.replace(/x$/i, ''));
+      if (!Number.isFinite(z) || z < 1 || z > 5) at('warning', `zoom should be a number from 1 to 5, like 1.5 (got "${v.zoom}"); ignoring it.`);
+      else if (z !== 1) zoom = z;
+    }
 
     const p: Piece = {
       id: v.id,
@@ -499,6 +527,8 @@ export function loadContent(): Content {
       alt: v.alt || v.title,
       description: v.description || undefined,
       hidden: yes(v.hidden),
+      focus,
+      zoom,
       line,
     };
     allPieces.push(p);

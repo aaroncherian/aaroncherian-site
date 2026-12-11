@@ -87,7 +87,7 @@ const total = content.pieces.length;
       })}
 
       {shown.map(({ p, main }) => (
-        <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)}`}>
+        <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)}${p.focus ? `;--fx:${p.focus.x}%;--fy:${p.focus.y}%` : ''}${p.zoom ? `;--z:${p.zoom}` : ''}`}>
           <div class="fr">
             <div class={`sl${main.video ? ' v' : ''}`}>
               {main.img ? (
