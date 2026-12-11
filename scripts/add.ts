@@ -14,15 +14,17 @@ import { readSheet, writeSheet, type Row } from './lib/sheet';
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const KINDS = ['photo', 'map', 'illustration', 'poster', 'explainer', 'essay', 'card', 'print', 'render', 'video', 'gif', 'image'];
 
-/** Split what a terminal gives you when you drag files in: quoted paths, or spaces escaped with \ */
+/** Split what a terminal gives you when you drag files in: quoted paths, or (on Mac/Linux) spaces escaped with \ */
 function splitPaths(s: string): string[] {
+  const win = process.platform === 'win32';
+  s = s.trim().replace(/^&\s+/, ''); // PowerShell sometimes adds "& " in front of a dragged path
   const out: string[] = [];
   let cur = '', q: string | null = null;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
     if (q) { if (ch === q) q = null; else cur += ch; }
     else if (ch === '"' || ch === "'") q = ch;
-    else if (ch === '\\' && i + 1 < s.length) cur += s[++i];
+    else if (!win && ch === '\\' && i + 1 < s.length) cur += s[++i];
     else if (/\s/.test(ch)) { if (cur) { out.push(cur); cur = ''; } }
     else cur += ch;
   }

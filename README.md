@@ -20,7 +20,7 @@ media/
 
 ## Getting started
 
-1. Install [Node.js](https://nodejs.org) 22 or newer (the LTS download is fine).
+1. Install [Node.js](https://nodejs.org): the current LTS download, or at least 22.23.4 (Astro won't start on older versions). Check with `node -v`.
 2. In this folder, run:
 
    ```sh

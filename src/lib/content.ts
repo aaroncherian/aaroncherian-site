@@ -208,7 +208,7 @@ function indexMedia(): Map<string, string[]> {
       const abs = path.join(dir, ent.name);
       if (ent.isDirectory()) walk(abs);
       else {
-        const folder = path.relative(MEDIA_DIR, dir).toLowerCase();
+        const folder = path.relative(MEDIA_DIR, dir).split(path.sep).join('/').toLowerCase();
         if (!idx.has(folder)) idx.set(folder, []);
         idx.get(folder)!.push(ent.name);
       }
