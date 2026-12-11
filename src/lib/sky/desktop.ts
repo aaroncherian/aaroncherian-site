@@ -3,6 +3,7 @@
 
 import { regionName, NAME_OF_CODE, type Box, type Code, type PieceView, type PlateView, type SkyData, type SkyState, type View } from './types';
 import { DESK_D0, DESK_H, deskRadius } from './place';
+import { layoutSet } from './set';
 
 const D0 = DESK_D0, CAP = 5.4, CAPD = 4, GAP = 1.6, LH = 3.6;
 
@@ -237,17 +238,12 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
     const ks = pj.members, n = ks.length, r = pc.ratio;
     for (const k of ids) { pieces[k].o = 0; pieces[k].cap = 0; }
     if (pc.setCount > 1) {
-      const cnt = pc.setCount, cols = Math.min(pc.setCols, cnt), rows = Math.ceil(cnt / cols);
-      const w = Math.min((62 - (cols - 1) * 2.2) / cols, (49 - (rows - 1) * 2.2) / rows / fk(r)), h = w * fk(r);
-      const tw = cols * w + (cols - 1) * 2.2, th = rows * h + (rows - 1) * 2.2;
-      const x0 = 33 - tw / 2;
-      ptTop = 2 + Math.max(0, (49 - Math.max(th, 30)) / 2);
-      const cell = (i: number) => [x0 + (i % cols) * (w + 2.2) + w / 2, ptTop + Math.floor(i / cols) * (h + 2.2) + h / 2];
-      const c0 = cell(0);
-      // each image keeps its own shape: one taller than the first is narrowed to fit its cell
-      const wj = (j: number) => Math.min(w, (w * fk(r)) / fk(pc.setRatios[j] ?? r));
-      pieces[plate] = { ...pos(c0[0], c0[1], w, 1), cap: 0, on: true };
-      for (let j = 1; j < cnt; j++) { const c = cell(j); extras[`${plate}:${j}`] = pos(c[0], c[1], wj(j), 1); }
+      const cnt = pc.setCount, cols = Math.min(pc.setCols, cnt);
+      const set = layoutSet(Array.from({ length: cnt }, (_, j) => pc.setRatios[j] ?? r), cols, 2.2, 62, 49);
+      ptTop = 2 + Math.max(0, (49 - Math.max(set.height, 30)) / 2);
+      const cell = (j: number) => pos(33 + set.cells[j].x, ptTop + set.cells[j].y, set.cells[j].w, 1);
+      pieces[plate] = { ...cell(0), cap: 0, on: true };
+      for (let j = 1; j < cnt; j++) extras[`${plate}:${j}`] = cell(j);
     } else {
       const pw = Math.min(58, 49 / fk(r)), h = pw * fk(r);
       ptTop = 2 + Math.max(0, (49 - Math.max(h, 30)) / 2);

@@ -3,6 +3,7 @@
 
 import type { Box, PieceView, SkyData, SkyState, View } from './types';
 import { PHONE_D0, phoneRadius } from './place';
+import { layoutSet } from './set';
 import { constellation, plateInfo, rings, selection, titleFor, tree } from './desktop';
 
 const D0 = PHONE_D0;
@@ -78,11 +79,12 @@ export function computePhone(data: SkyData, state: SkyState): View {
     const ks = pj.members, n = ks.length, r = pc.ratio;
     const curY = state.fromStrip || P[plate].o === 0 ? 0 : P[plate].yu;
     for (const k of ids) { P[k].o = 0; P[k].cap = 0; }
-    let w: number, h: number, imgH: number, cols = 1;
-    if (pc.setCount > 1) {
-      cols = Math.min(pc.setCols, pc.setCount);
-      const rows = Math.ceil(pc.setCount / cols);
-      w = (92 - (cols - 1) * 3) / cols; h = w * fk(r); imgH = rows * h + (rows - 1) * 3;
+    let w = 0, h = 0, imgH: number;
+    const set = pc.setCount > 1
+      ? layoutSet(Array.from({ length: pc.setCount }, (_, j) => pc.setRatios[j] ?? r), Math.min(pc.setCols, pc.setCount), 3, 92)
+      : null;
+    if (set) {
+      imgH = set.height;
     } else {
       w = Math.min(92, 118 / fk(r)); h = w * fk(r); imgH = h;
     }
@@ -91,13 +93,10 @@ export function computePhone(data: SkyData, state: SkyState): View {
     const sheetH = cardOff + 88 + (pc.description ? Math.min(40, pc.description.length / 6) : 0);
     const Y0 = Math.max(0, Math.min(hs - sheetH, curY - 22));
     hs = Math.max(hs, Y0 + sheetH + 4);
-    if (pc.setCount > 1) {
-      const x0 = 50 - (cols * w + (cols - 1) * 3) / 2;
-      const cell = (i: number) => [x0 + (i % cols) * (w + 3) + w / 2, Y0 + 13 + Math.floor(i / cols) * (h + 3) + h / 2];
-      const c0 = cell(0);
-      P[plate] = { x: c0[0], yu: c0[1], w, o: 1, cap: 0, on: true };
-      const wj = (j: number) => Math.min(w, (w * fk(r)) / fk(pc.setRatios[j] ?? r)); // taller images narrowed to fit the cell
-      for (let j = 1; j < pc.setCount; j++) { const c = cell(j); X[`${plate}:${j}`] = { x: c[0], yu: c[1], w: wj(j), o: 1 }; }
+    if (set) {
+      const cell = (j: number) => ({ x: 50 + set.cells[j].x, yu: Y0 + 13 + set.cells[j].y, w: set.cells[j].w, o: 1 });
+      P[plate] = { ...cell(0), cap: 0, on: true };
+      for (let j = 1; j < pc.setCount; j++) X[`${plate}:${j}`] = cell(j);
     } else {
       P[plate] = { x: 50, yu: Y0 + 13 + h / 2, w, o: 1, cap: 0, on: true };
     }
