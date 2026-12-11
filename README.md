@@ -76,6 +76,10 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `alt` | A description of the image for screen readers (defaults to the title) | |
 | `description` | A line or two shown on its plate | |
 | `hidden` | `yes` to leave it out of the site without deleting the row | |
+| `focus` | Which part of the picture the circle shows: % across, then % down. `50 50` (or blank) is the middle; `0` across is the left edge. Words work too: `left`, `top right` (optional) | `35 50` |
+| `zoom` | How close in the circle is: `1` (or blank) fits the whole picture, `2` is twice as close (optional) | `1.8` |
+
+`focus` and `zoom` only change the circle on the sky: hovering or opening a piece always shows the whole picture or video. They're the last two columns; if your `pieces.csv` doesn't have them yet, type `focus` and `zoom` into the next two empty cells of the header row.
 
 **Videos:** drop in `gait.mp4` and write `gait` in `media`. The site makes a small, silent loop of it (up to 20 seconds) that moves on the sky and in the strip like a GIF, plus a still frame shown while it loads; the full video, with sound and controls, plays when the piece is opened and on its project page. Both are made into `media-cache/` automatically, like PDF pages. To choose the still yourself, put an image with the same name beside it (`gait.jpg`); to use your own GIF on the sky instead of the made loop, put `gait.gif` beside it. `npm run check` lists any file in `media/` that no row uses yet. **GIFs** and **SVGs** are used as they are; photos are resized and turned into WebP for you, so you can drop in full-size originals.
 
