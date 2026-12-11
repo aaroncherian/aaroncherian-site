@@ -6,6 +6,10 @@ import { computePhone } from '../lib/sky/phone';
 import type { Code, SkyData, SkyState, View } from '../lib/sky/types';
 
 export function startSky() {
+  // people who ask for less motion get the still images instead of the moving loops
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLVideoElement>('video.lp').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
+  }
   const dataEl = document.getElementById('sky-data');
   const stageEl = document.getElementById('sky');
   const barEl = document.getElementById('bar');
@@ -62,7 +66,7 @@ export function startSky() {
       el.dataset.on = p.on ? '1' : '0';
       const cap = el.querySelector<HTMLElement>('.cap');
       if (cap) cap.style.opacity = String(p.cap);
-      const video = el.querySelector<HTMLVideoElement>('video');
+      const video = el.querySelector<HTMLVideoElement>('video.full');
       if (p.on) {
         sharpen(el);
         if (video) {

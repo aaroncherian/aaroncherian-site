@@ -48,6 +48,7 @@ const total = content.pieces.length;
           <div class="sfr">
             <div class="ss">
               {stripImg?.img ? <img src={stripImg.img.src} width={stripImg.img.width} height={stripImg.img.height} alt={p.alt} loading="lazy" decoding="async" /> : <span class="ph">{kindLabel(p.kind)}</span>}
+              {stripImg?.loop && <video class="lp" src={stripImg.loop} autoplay muted loop playsinline aria-hidden="true"></video>}
             </div>
           </div>
           <span class="scap"><b>{p.title}</b><i>{projectName[p.project]}</i></span>
@@ -94,7 +95,8 @@ const total = content.pieces.length;
               ) : (
                 <span class="ph">{kindLabel(p.kind)}</span>
               )}
-              {main.video && <video data-src={main.video} poster={main.img?.full} muted loop playsinline controls preload="none"></video>}
+              {main.loop && <video class="lp" src={main.loop} autoplay muted loop playsinline aria-hidden="true"></video>}
+              {main.video && <video class="full" data-src={main.video} poster={main.img?.full} muted loop playsinline controls preload="none"></video>}
             </div>
             <span class="dt">{p.codes.map((c) => <i class={`d ${c.toLowerCase()}`}></i>)}</span>
           </div>

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { imageSize } from 'image-size';
 import { z } from 'zod';
-import { CACHE_DIR, renderedPages } from '../../scripts/lib/pdf';
+import { CACHE_DIR, renderedPages, videoLoop, videoStill } from '../../scripts/lib/stills';
 import { CODE_OF, PRACTICES, type Code, type PracticeId, type ProjectType } from './sky/types';
 
 export const ROOT = process.cwd();
@@ -48,6 +48,8 @@ export interface MediaItem {
   pdf?: MediaFile; // when the picture comes from a PDF (its pages are drawn into media-cache/)
   page?: number; // which page of that PDF
   pdfPending?: boolean; // the PDF is there but hasn't been turned into images yet
+  stillPending?: boolean; // a video with no still yet (one is made automatically)
+  loop?: MediaFile; // a small silent loop of the video, made automatically, that moves on the sky like a GIF
   expected: string; // where it is looked for, for messages
 }
 
@@ -246,16 +248,27 @@ export function resolveMedia(projectId: string, name: string): MediaItem {
     if (ext === 'pdf' && !item.pdf) { item.pdf = { abs, rel, ext }; pdfStem = f.slice(0, -4); }
   }
   if (!item.still && item.pdf) {
-    const pages = renderedPages(pdfCacheFolder(item.pdf.abs), pdfStem);
+    const pages = renderedPages(cacheFolder('pdf', item.pdf.abs), pdfStem);
     if (pages.length) item.still = fileFor(pages[0]);
     else item.pdfPending = true;
+  }
+  if (item.video) {
+    // made from the video by scripts/lib/stills.ts: a still (unless you added your own) and a small loop
+    const folder = cacheFolder('video', item.video.abs), stem = path.basename(item.video.abs).replace(/\.[^.]+$/, '');
+    if (!item.still) {
+      const still = videoStill(folder, stem);
+      if (still) item.still = fileFor(still);
+      else item.stillPending = true;
+    }
+    const loop = item.still?.ext === 'gif' ? null : videoLoop(folder, stem);
+    if (loop) item.loop = { abs: loop, rel: path.relative(ROOT, loop).split(path.sep).join('/'), ext: 'mp4' };
   }
   return item;
 }
 
-/** Where the pages of a PDF in media/ are drawn: the same folder under media-cache/pdf/. */
-function pdfCacheFolder(pdfAbs: string): string {
-  return path.join(ROOT, CACHE_DIR, 'pdf', path.relative(MEDIA_DIR, path.dirname(pdfAbs)));
+/** Where images made from a file in media/ go: the same folder under media-cache/pdf/ or media-cache/video/. */
+function cacheFolder(kind: 'pdf' | 'video', srcAbs: string): string {
+  return path.join(ROOT, CACHE_DIR, kind, path.relative(MEDIA_DIR, path.dirname(srcAbs)));
 }
 
 function fileFor(abs: string): MediaFile {
@@ -266,7 +279,7 @@ function fileFor(abs: string): MediaFile {
 export function resolveMediaAll(projectId: string, name: string): MediaItem[] {
   const item = resolveMedia(projectId, name);
   if (!item.pdf || item.pdfPending || !item.still || item.still.abs.startsWith(MEDIA_DIR + path.sep)) return [item];
-  const pages = renderedPages(pdfCacheFolder(item.pdf.abs), path.basename(item.pdf.abs).slice(0, -4));
+  const pages = renderedPages(cacheFolder('pdf', item.pdf.abs), path.basename(item.pdf.abs).slice(0, -4));
   if (pages.length < 2) return [{ ...item, page: 1 }];
   return pages.map((p, i) => ({ name: `${name} p${i + 1}`, still: fileFor(p), pdf: item.pdf, page: i + 1, expected: item.expected }));
 }
@@ -444,6 +457,7 @@ export function loadContent(): Content {
     if (!media.length) at('todo', `no media listed yet (it shows as a placeholder).`);
     for (const m of media) {
       if (m.pdfPending) at('warning', `${m.pdf!.rel} hasn't been turned into images yet; it happens on npm run dev, check or build.`);
+      else if (m.stillPending) at('warning', `${m.video!.rel} has no still image yet; one is made on npm run dev, check or build (or add your own with the same name, e.g. .jpg).`);
       else if (!m.still && !m.video) at('todo', `media "${m.name}" not found yet: add ${m.expected}`);
       else if (m.video && !m.still) at('warning', `${m.video.rel} has no still image; add one with the same name (e.g. .jpg) for the sky and as the video poster.`);
     }
