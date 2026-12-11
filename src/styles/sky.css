@@ -26,6 +26,17 @@
   .stage[data-mode='sky'] .pc:hover .sl > :is(img, video.lp),
   .stage[data-mode='const'] .pc:hover .sl > :is(img, video.lp) { object-position: 50% 50%; transform: none; }
 }
+/* a zoomed video circle plays its own sharp loop of just that part (already framed: no transform);
+   hovering swaps in the whole-frame loop, loaded on the first hover */
+.sl > video.lpc { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.sl.cl > video.lp { display: none; }
+.pc[data-on='1'] .sl > video.lpc { display: none; }
+@media (hover: hover) and (min-width: 721px) {
+  .stage[data-mode='sky'] .pc:hover .sl.cl > video.lp,
+  .stage[data-mode='const'] .pc:hover .sl.cl > video.lp { display: block; }
+  .stage[data-mode='sky'] .pc:hover .sl > video.lpc,
+  .stage[data-mode='const'] .pc:hover .sl > video.lpc { display: none; }
+}
 /* a video's small silent loop moves on the sky like a GIF; the full video replaces it when the piece is opened */
 .sl video.lp { display: block; object-fit: cover; background: none; pointer-events: none; }
 .pc[data-on='1'] .sl video.lp { display: none; }

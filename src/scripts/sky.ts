@@ -8,7 +8,14 @@ import type { Code, SkyData, SkyState, View } from '../lib/sky/types';
 export function startSky() {
   // people who ask for less motion get the still images instead of the moving loops
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll<HTMLVideoElement>('video.lp').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
+    document.querySelectorAll<HTMLVideoElement>('video.lp, video.lpc').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); });
+  } else {
+    // a zoomed circle's whole-frame loop waits until it's first hovered
+    document.querySelectorAll<HTMLVideoElement>('video.lp[data-src]').forEach((v) => {
+      v.closest('.pc')?.addEventListener('pointerenter', () => {
+        if (!v.src && v.dataset.src) { v.src = v.dataset.src; v.play().catch(() => {}); }
+      }, { once: true });
+    });
   }
   const dataEl = document.getElementById('sky-data');
   const stageEl = document.getElementById('sky');

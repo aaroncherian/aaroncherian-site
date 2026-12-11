@@ -6,15 +6,21 @@
 //       a small silent loop (MP4) that moves on the sky like a GIF → media-cache/video/<folder>/<name>.loop.mp4
 //         (skipped when you've put your own GIF beside it, e.g. gait.mp4 + gait.gif)
 //     the full video plays when the piece is opened
+//   - for a video whose circle is zoomed in (the zoom column): a sharp loop of just what the circle shows,
+//     cut from the full-size video → media-cache/video/<folder>/<name>.circle-<code>.mp4
+//     (made by makeCircleLoops, after the spreadsheets are read)
 // Runs by itself before `npm run dev`, `npm run check` and `npm run build`, and whenever a PDF or
 // video is added or replaced while `npm run dev` is running. Only files that changed are redone.
 // media-cache/ is generated: it's safe to delete, and it isn't saved to git.
 
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { imageSize } from 'image-size';
+import type { Framing } from '../../src/lib/framing';
+import { circleSquare } from '../../src/lib/framing';
 
 export const CACHE_DIR = 'media-cache';
 export const VIDEO_RE = /\.(mp4|webm|mov|m4v)$/i;
@@ -23,6 +29,7 @@ const LONG_SIDE = 2400; // pixels on the longer side of each PDF page
 const STILL_AT = 1; // seconds into a video for its still (the first frame is often black)
 const LOOP_MAX = 20; // seconds: longer videos loop their first 20 s on the sky
 const LOOP_SIDE = 640; // pixels on the longer side of the loop
+const CIRCLE_SIDE = 480; // pixels across a zoomed circle's loop (less if the video hasn't that many)
 
 function* walk(dir: string): Generator<string> {
   if (!fs.existsSync(dir)) return;
@@ -57,6 +64,21 @@ export function videoStill(cacheFolder: string, stem: string): string | null {
 export function videoLoop(cacheFolder: string, stem: string): string | null {
   const p = path.join(cacheFolder, `${stem}.loop.mp4`);
   return fs.existsSync(p) ? p : null;
+}
+
+/** One zoomed circle that needs its own loop. */
+export interface CircleJob {
+  video: string; // the video in media/
+  out: string; // where its circle loop goes
+  width: number; // the video's size
+  height: number;
+  framing: Framing;
+}
+
+/** The file name of a circle loop: changes whenever the framing does. */
+export function circleLoopName(stem: string, f: Framing) {
+  const code = createHash('sha1').update(`${f.fx}|${f.fy}|${f.zoom}`).digest('hex').slice(0, 8);
+  return `${stem}.circle-${code}.mp4`;
 }
 
 async function ffmpegPath() {
@@ -109,6 +131,42 @@ async function makeLoop(file: string, out: string) {
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-y', tmp,
   ]);
   fs.renameSync(tmp, out);
+}
+
+/** Makes a sharp loop for each zoomed video circle, and clears out ones for old framings. */
+export async function makeCircleLoops(jobs: CircleJob[], log: (s: string) => void = console.log) {
+  let made = 0;
+  for (const job of jobs) {
+    const dir = path.dirname(job.out);
+    const stem = path.basename(job.out).replace(/\.circle-[0-9a-f]+\.mp4$/, '');
+    // circle loops of this video for framings no longer in the spreadsheet
+    if (fs.existsSync(dir)) {
+      for (const f of fs.readdirSync(dir)) {
+        if (f.startsWith(`${stem}.circle-`) && f.endsWith('.mp4') && path.join(dir, f) !== job.out) fs.rmSync(path.join(dir, f));
+      }
+    }
+    if (newer(fs.existsSync(job.out) ? [job.out] : [], job.video)) continue;
+    const sq = circleSquare(job.width, job.height, job.framing);
+    const even = (n: number) => Math.max(2, Math.floor(n / 2) * 2);
+    const side = even(sq.side), out = even(Math.min(side, CIRCLE_SIDE));
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = job.out.replace(/\.mp4$/, '.part.mp4');
+    try {
+      await promisify(execFile)(await ffmpegPath(), [
+        '-v', 'error', '-i', job.video, '-t', String(LOOP_MAX), '-an',
+        '-vf', `crop=${side}:${side}:${sq.x}:${sq.y},scale=${out}:${out},fps=24`,
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24',
+        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-y', tmp,
+      ]);
+      fs.renameSync(tmp, job.out);
+      made++;
+      log(`  video → circle loop: ${path.basename(job.video)} (zoom ${job.framing.zoom})`);
+    } catch (e) {
+      fs.rmSync(tmp, { force: true });
+      log(`  ! couldn't make the circle loop for ${path.basename(job.video)}: ${(e as Error).message.split('\n')[0]}`);
+    }
+  }
+  return made;
 }
 
 /** Makes whatever is missing or out of date in media-cache/. Returns what it did. */

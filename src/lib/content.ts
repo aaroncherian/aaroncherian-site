@@ -7,7 +7,8 @@ import path from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { imageSize } from 'image-size';
 import { z } from 'zod';
-import { CACHE_DIR, renderedPages, videoLoop, videoStill } from '../../scripts/lib/stills';
+import { CACHE_DIR, circleLoopName, renderedPages, videoLoop, videoStill, type CircleJob } from '../../scripts/lib/stills';
+import { circleFraming } from './framing';
 import { CODE_OF, PRACTICES, type Code, type PracticeId, type ProjectType } from './sky/types';
 
 export const ROOT = process.cwd();
@@ -74,6 +75,7 @@ export interface Piece {
   hidden: boolean;
   focus?: { x: number; y: number }; // which part of the picture the circle shows, % across and down (50 50 = middle)
   zoom?: number; // how close in the circle is (1 = the whole picture fits)
+  circleLoop?: MediaFile; // for a zoomed video: a sharp loop of just what the circle shows
   line: number;
 }
 
@@ -108,6 +110,7 @@ export interface Content {
   project: Record<string, Project>;
   collection: Record<string, Collection>;
   issues: Issue[];
+  circleJobs: CircleJob[]; // zoomed video circles that need (or have) their own sharp loop
 }
 
 // ---------- small helpers ----------
@@ -536,6 +539,19 @@ export function loadContent(): Content {
   }
 
   const pieces = allPieces.filter((p) => !p.hidden && project[p.project]);
+
+  // a zoomed video circle gets its own loop cut from the full-size video, so it stays sharp
+  const circleJobs: CircleJob[] = [];
+  for (const p of pieces) {
+    const m = p.media[0];
+    if (!p.zoom || p.zoom < 1.15 || !m?.video || !m.still?.width || !m.still?.height) continue;
+    const framing = circleFraming(m.still.width / m.still.height, p.focus, p.zoom);
+    const stem = path.basename(m.video.abs).replace(/\.[^.]+$/, '');
+    const out = path.join(cacheFolder('video', m.video.abs), circleLoopName(stem, framing));
+    circleJobs.push({ video: m.video.abs, out, width: m.still.width, height: m.still.height, framing });
+    if (fs.existsSync(out)) p.circleLoop = { abs: out, rel: path.relative(ROOT, out).split(path.sep).join('/'), ext: 'mp4' };
+  }
+
   for (const p of pieces) {
     project[p.project].pieces.push(p.id);
     for (const c of p.collections) collection[c].pieces.push(p.id);
@@ -551,5 +567,5 @@ export function loadContent(): Content {
     issues.push({ level: 'warning', file: 'pieces.csv', message: `${stripSeen.size} pieces are in the first-look strip; the design expects 6.` });
   }
 
-  return { pieces, allPieces, projects: projects.filter((p) => p.pieces.length), collections, piece, project, collection, issues };
+  return { pieces, allPieces, projects: projects.filter((p) => p.pieces.length), collections, piece, project, collection, issues, circleJobs };
 }

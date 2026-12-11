@@ -6,7 +6,7 @@ import '../styles/sky.css';
 import { getContent } from '../lib/content';
 import { buildSkyData } from '../lib/skydata';
 import { computeDesktop } from '../lib/sky/desktop';
-import { circleFraming, kindLabel, show } from '../lib/media';
+import { circleFraming, fileUrl, kindLabel, show } from '../lib/media';
 import { PRACTICES, regionName } from '../lib/sky/types';
 
 const content = getContent();
@@ -23,7 +23,9 @@ const view = computeDesktop(data, { sel: null, plate: null });
 const shown = await Promise.all(
   content.pieces.map(async (p) => ({
     p,
-    main: await show(p.media[0], p.ratio),
+    // a zoomed circle shows a small part of the picture, so it gets a bigger image to stay sharp
+    main: await show(p.media[0], p.ratio, p.zoom ? Math.min(1800, Math.round(480 * p.zoom)) : undefined),
+    circle: fileUrl(p.circleLoop),
     extras: await Promise.all(p.media.slice(1).map((m) => show(m, p.ratio))),
     stripImg: p.strip ? await show(p.media[0], p.ratio, 720) : null,
   })),
@@ -93,16 +95,19 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
         return <div class="orb" data-project={p.id} style={`left:${o.x.toFixed(2)}%;top:${o.y.toFixed(2)}%;width:${o.d.toFixed(2)}%;opacity:${o.o}`}></div>;
       })}
 
-      {shown.map(({ p, main }) => (
+      {shown.map(({ p, main, circle }) => (
         <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)}${framing(p, main.ratio)}`}>
           <div class="fr">
-            <div class={`sl${main.video ? ' v' : ''}`}>
+            <div class={`sl${main.video ? ' v' : ''}${circle ? ' cl' : ''}`}>
               {main.img ? (
                 <img src={main.img.src} data-full={main.img.full} width={main.img.width} height={main.img.height} alt={p.alt} loading="lazy" decoding="async" />
               ) : (
                 <span class="ph">{kindLabel(p.kind)}</span>
               )}
-              {main.loop && <video class="lp" src={main.loop} autoplay muted loop playsinline aria-hidden="true"></video>}
+              {circle && <video class="lpc" src={circle} autoplay muted loop playsinline aria-hidden="true"></video>}
+              {main.loop && (circle
+                ? <video class="lp" data-src={main.loop} poster={main.img?.src} muted loop playsinline preload="none" aria-hidden="true"></video>
+                : <video class="lp" src={main.loop} autoplay muted loop playsinline aria-hidden="true"></video>)}
               {main.video && <video class="full" data-src={main.video} poster={main.img?.full} muted loop playsinline controls preload="none"></video>}
             </div>
             <span class="dt">{p.codes.map((c) => <i class={`d ${c.toLowerCase()}`}></i>)}</span>

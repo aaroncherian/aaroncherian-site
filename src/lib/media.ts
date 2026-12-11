@@ -12,7 +12,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 );
 // PDFs aren't listed: they're shown as their drawn pages, so the PDF files themselves aren't shipped
 const files = import.meta.glob<string>(
-  ['/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V}', '/media-cache/**/*.loop.mp4'],
+  ['/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V}', '/media-cache/**/*.mp4'],
   { eager: true, query: '?url', import: 'default' },
 );
 
@@ -43,20 +43,7 @@ export function fileUrl(file: MediaFile | undefined): string | null {
   return files['/' + file.rel] ?? null;
 }
 
-/**
- * CSS for the focus and zoom columns: the circle (a square) is centred on the focus point,
- * zoomed in by `zoom`, without ever showing past the edge of the picture.
- * Returns the --fx/--fy values for object-position and transform-origin (see sky.css).
- */
-export function circleFraming(ratio: number, focus?: { x: number; y: number }, zoom = 1) {
-  const axis = (centre: number, visible: number) => {
-    const w = visible / zoom; // share of the picture the circle shows along this axis
-    if (w >= 1) return 50;
-    return +(Math.min(1, Math.max(0, (centre / 100 - w / 2) / (1 - w))) * 100).toFixed(2);
-  };
-  const c = focus ?? { x: 50, y: 50 };
-  return { fx: axis(c.x, Math.min(1, 1 / ratio)), fy: axis(c.y, Math.min(1, ratio)) };
-}
+export { circleFraming } from './framing';
 
 export interface Shown {
   img: Img | null;

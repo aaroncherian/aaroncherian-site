@@ -74,7 +74,7 @@ button { font: inherit; }
 .ss { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; width: 100%; aspect-ratio: var(--r); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slot-ink); background: var(--slot); }
 .ss img, .sl img { width: 100%; height: 100%; object-fit: cover; }
 .ss video.lp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { video.lp { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { video.lp, video.lpc { display: none !important; } }
 .scap { display: flex; flex-direction: column; gap: 2px; }
 .scap b { font-family: var(--serif); font-weight: 600; font-size: 15px; line-height: 1.2; color: var(--ink-soft); }
 .scap i { font-style: normal; font-size: 10px; color: var(--muted); }

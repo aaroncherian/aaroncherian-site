@@ -8,7 +8,7 @@ import path from 'node:path';
 import { loadContent, MEDIA_DIR, PAGES_DIR, resolveMedia, type Issue, type MediaItem } from '../src/lib/content';
 import { skyPositions } from '../src/lib/skydata';
 import { desktopOverlaps } from '../src/lib/sky/place';
-import { makeStills } from './lib/stills';
+import { makeCircleLoops, makeStills } from './lib/stills';
 
 const args = new Set(process.argv.slice(2));
 const quiet = args.has('--quiet');
@@ -18,8 +18,10 @@ const tty = process.stdout.isTTY;
 const c = (code: number, s: string) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const red = (s: string) => c(31, s), yellow = (s: string) => c(33, s), dim = (s: string) => c(2, s), green = (s: string) => c(32, s), bold = (s: string) => c(1, s);
 
-await makeStills(process.cwd(), (s) => (!quiet || s.includes('!')) && console.log(s)); // PDF pages and video stills → media-cache/
-const content = loadContent();
+const say = (s: string) => (!quiet || s.includes('!')) && console.log(s);
+await makeStills(process.cwd(), say); // PDF pages, video stills and loops → media-cache/
+let content = loadContent();
+if (await makeCircleLoops(content.circleJobs, say)) content = loadContent(); // sharp loops for zoomed video circles
 const issues: Issue[] = [...content.issues];
 const used = new Set<string>(); // every media file something points at
 const use = (m: MediaItem) => [m.still, m.video, m.pdf].forEach((f) => f && used.add(path.resolve(f.abs)));
