@@ -150,10 +150,22 @@ html.zm-open { overflow: hidden; }
 .zm-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 var(--pad); border-top: 1px solid var(--line); background: var(--bg); font-size: 12px; }
 .zm-cap { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--serif); font-size: 18px; color: var(--ink-soft); }
 .zm-hint { flex: none; color: var(--muted); }
+.zm-count { flex: none; color: var(--gold); letter-spacing: 0.1em; }
+.zm-nav { position: absolute; top: calc(50% - 58px); z-index: 1; display: none; align-items: center; justify-content: center; width: 52px; height: 56px; padding: 0 0 4px; border: 1px solid var(--line); background: rgba(12, 17, 28, 0.88); font: 32px/1 var(--serif); color: var(--gold-hi); cursor: pointer; }
+.zm-nav:hover { border-color: var(--gold); }
+.zoomer.gallery .zm-nav { display: flex; }
+.zm-prev { left: 12px; }
+.zm-next { right: 12px; }
+/* in a set of pictures the zoom label only shows on hover, so it doesn't repeat on every card */
+.set .zbadge { opacity: 0; }
+.set .zoomable:hover .zbadge, .set .zoomable:focus-visible .zbadge { opacity: 1; }
 .zm-bar button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: none; font: inherit; font-size: 14px; color: var(--gold-hi); cursor: pointer; }
 .zm-bar button:hover { border-color: var(--gold); }
 @media (max-width: 720px) {
   .zm-hint { display: none; }
   .zm-bar { gap: 6px; }
   .zm-bar button { padding: 0 10px; }
+  .zm-nav { width: 40px; height: 48px; font-size: 26px; background: rgba(12, 17, 28, 0.6); }
+  .zm-prev { left: 4px; }
+  .zm-next { right: 4px; }
 }

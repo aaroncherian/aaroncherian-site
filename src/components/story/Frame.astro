@@ -16,8 +16,10 @@ interface Props {
   cell?: number; // in a set: the shape of the first image. A taller image gets the same area as it, so its frame is narrower
   play?: boolean; // a video plays silently while it's on screen (see src/scripts/inview.ts)
   zoom?: boolean; // a picture opens full screen at its full resolution when clicked (see src/scripts/zoom.ts)
+  group?: string; // zoomable pictures with the same group open as a gallery, one after another
 }
-const { item, ratio, alt, placeholder, label, sub, big, cell, play, zoom } = Astro.props;
+const { item, ratio, alt, placeholder, label, sub, big, cell, play, zoom, group } = Astro.props;
+const zcap = label ? label.replace(/\b\w/g, (c) => c.toUpperCase()) : alt;
 const m = await show(item, ratio, big ? 1600 : 900, 2000);
 const r = m.ratio;
 const scale = cell && m.img && !m.video ? setScale(r, cell) : 1;
@@ -31,7 +33,7 @@ const zw = z ? Math.min(4000, z.width) : 0;
       {m.video ? (
         <video src={m.video} poster={m.img?.full} controls muted loop playsinline preload="metadata" data-play={play ? '' : undefined}></video>
       ) : m.img && z ? (
-        <button type="button" class="zoomable" data-zoom={z.full} data-zoom-w={zw} data-zoom-h={Math.round((z.height * zw) / z.width)} data-zoom-caption={alt} aria-label={`${alt}: open full screen to zoom in`}>
+        <button type="button" class="zoomable" data-zoom={z.full} data-zoom-w={zw} data-zoom-h={Math.round((z.height * zw) / z.width)} data-zoom-caption={zcap} data-zoom-group={group} aria-label={`${zcap}: open full screen${group ? ', with the rest of the set' : ''}`}>
           <img src={m.img.src} width={m.img.width} height={m.img.height} alt={alt} loading="lazy" decoding="async" />
           <span class="zbadge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.75"/><path d="M10 10l4.5 4.5M6.5 4.5v4M4.5 6.5h4"/></svg>Zoom in</span>
         </button>

@@ -7,7 +7,8 @@
 //           "essay" (words first and wide, picture to the side), "text" (words only),
 //           "stack" (your words, then a <Study piece="…"> row for each piece, sides alternating). Chosen for you if left out.
 //   flip    put the words on the left
-//   zoom    its pictures open full screen when clicked, to zoom into (for posters and other dense graphics)
+//   zoom    its pictures open full screen when clicked, to zoom into (for posters and other dense graphics);
+//           the images of a set open as a gallery you can step through
 import { getContent } from '../../lib/content';
 import { kindLabel } from '../../lib/media';
 import { regionName, type Code } from '../../lib/sky/types';
@@ -64,7 +65,7 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
       <div class="main">
         <div class="set" style={`--cols:${setCols}`}>
           {one.media.map((m, i) => (
-            <Frame item={m} ratio={one.ratio} cell={one.ratio} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} zoom={zoom} />
+            <Frame item={m} ratio={one.ratio} cell={one.ratio} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} zoom={zoom} group={one.id} />
           ))}
         </div>
       </div>
