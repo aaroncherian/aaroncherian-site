@@ -48,8 +48,15 @@ if (triggers.length) {
     x = w <= W() ? (W() - w) / 2 : Math.min(0, Math.max(W() - w, x));
     y = h <= H() ? (H() - h) / 2 : Math.min(0, Math.max(H() - h, y));
   };
-  // the scale that shows the whole picture, leaving room at the sides for ‹ › in a gallery
-  const fitScale = () => Math.min((W() - (list.length > 1 && W() > 600 ? 136 : 16)) / natW, (H() - 16) / natH);
+  // the scale that shows the whole picture: on a phone it fills the screen; on anything wider it stays
+  // a comfortable size (at most 1400 px wide, three quarters of the width, 85% of the height), leaving
+  // room at the sides for ‹ › in a gallery
+  const fitScale = () => {
+    const wide = W() > 900;
+    const w = wide ? Math.min(W() - (list.length > 1 ? 136 : 16), W() * 0.75, 1400) : W() - 16;
+    const h = wide ? H() * 0.85 : H() - 16;
+    return Math.min(w / natW, h / natH);
+  };
   const fit = () => {
     fitS = fitScale();
     s = fitS;
