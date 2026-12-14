@@ -70,7 +70,7 @@ const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k
       {fm.links.length > 0 && <div class="links">{fm.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}</div>}
     </div>
     <div class="hm">
-      <Frame item={heroItem} ratio={heroRatio} alt={heroPiece?.alt ?? project.name} placeholder={fm.hero ? `Hero: ${fm.hero}` : 'Hero image'} big />
+      <Frame item={heroItem} ratio={heroRatio} alt={heroPiece?.alt ?? project.name} placeholder={fm.hero ? `Hero: ${fm.hero}` : 'Hero image'} big play />
     </div>
   </section>
 

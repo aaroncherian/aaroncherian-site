@@ -57,7 +57,8 @@ if (fs.existsSync(PAGES_DIR)) {
       use(item);
       if (!item.still && !item.video) issues.push({ level: 'todo', file, line: lineOf(m.index!), message: `figure "${src}" not found yet: add ${item.expected}` });
     }
-    const hero = text.match(/^hero:\s*["']?([^"'\n]+)["']?\s*$/m)?.[1]?.trim();
+    // the hero line, without any # comment after it
+    const hero = text.match(/^hero:\s*(.+)$/m)?.[1]?.replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '');
     if (hero && !content.piece[hero]) {
       const item = resolveMedia(id, hero);
       use(item);
@@ -75,7 +76,7 @@ if (fs.existsSync(WRITING_DIR)) {
     const text = fs.readFileSync(path.join(WRITING_DIR, f), 'utf8');
     const lineOf = (i: number) => text.slice(0, i).split('\n').length;
     const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-    const field = (k: string) => front.match(new RegExp(`^${k}:\\s*["']?([^"'\\n]+?)["']?\\s*$`, 'm'))?.[1]?.trim();
+    const field = (k: string) => front.match(new RegExp(`^${k}:\\s*(.+)$`, 'm'))?.[1]?.replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '');
     if (!field('title')) issues.push({ level: 'error', file, message: 'needs a title: at the top (between the --- lines).' });
     const pj = field('project'), pc = field('piece');
     if (pj && !content.project[pj]) issues.push({ level: 'error', file, message: `project: "${pj}" isn't in projects.csv.` });
