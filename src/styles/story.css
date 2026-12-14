@@ -57,6 +57,16 @@
 .note div, .note p { font-family: var(--serif); font-size: 18px; line-height: 1.45; color: var(--ink-soft); }
 .sec .fig { margin: 0; }
 
+/* layout="stack": an opening paragraph, then one <Study> row per piece, sides alternating */
+.stack { display: flex; flex-direction: column; gap: clamp(36px, 6vw, 64px); }
+.stack > p { max-width: 760px; }
+.study { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; scroll-margin-top: 12px; }
+.study:nth-of-type(even) { flex-direction: row-reverse; }
+.st-m { flex: 999 1 560px; min-width: 0; }
+.st-t { flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.st-t h3 { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(26px, 5vw, 32px); line-height: 1.1; color: var(--ink-hi); }
+.st-t p { margin: 0; }
+
 .nx { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; padding: 40px 0; }
 .nx a { display: flex; flex-direction: column; gap: 6px; min-height: 44px; text-decoration: none; }
 .nx a.r { text-align: right; }

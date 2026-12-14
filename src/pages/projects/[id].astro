@@ -11,6 +11,7 @@ import Figures from '../../components/story/Figures.astro';
 import More from '../../components/story/More.astro';
 import Pull from '../../components/story/Pull.astro';
 import Note from '../../components/story/Note.astro';
+import Study from '../../components/story/Study.astro';
 import Frame from '../../components/story/Frame.astro';
 
 export async function getStaticPaths() {
@@ -79,10 +80,13 @@ const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k
     </nav>
   )}
 
-  <Content components={{ Section, Figure, Figures, More, Pull, Note }} />
+  <Content components={{ Section, Figure, Figures, More, Pull, Note, Study }} />
 
   <nav class="nx" aria-label="More projects">
     <a href="/"><small>Back</small><span>← The sky</span></a>
     {next && next.id !== project.id && <a href={next.href} class="r"><small>Next project</small><span>{next.name} →</span></a>}
   </nav>
+  <script>
+    import '../../scripts/inview';
+  </script>
 </Base>

@@ -1,0 +1,23 @@
+---
+// <Study piece="gait-validation">What the study did and what it showed.</Study>
+// One row inside a <Section layout="stack">: the piece's picture or video on one side, its title and your words
+// on the other. Rows alternate sides. A video plays silently while it's on screen; click it for sound and controls.
+import { getContent } from '../../lib/content';
+import { kindLabel } from '../../lib/media';
+import Frame from './Frame.astro';
+
+interface Props { piece: string; title?: string }
+const { piece: id, title } = Astro.props;
+const p = getContent().piece[id];
+---
+{p ? (
+  <div class="study" id={p.id}>
+    <div class="st-m"><Frame item={p.media[0]} ratio={p.ratio} alt={p.alt} placeholder={kindLabel(p.kind)} play big /></div>
+    <div class="st-t">
+      <h3>{title ?? p.title}</h3>
+      <slot />
+    </div>
+  </div>
+) : (
+  <p class="warn">Not in pieces.csv: {id}</p>
+)}

@@ -136,6 +136,12 @@ Your words about it. Title, plate number, practices and pictures come from piece
 Several pieces side by side.
 </Section>
 
+<Section id="validation" title="Validation" pieces="gait-validation, balance-validation" layout="stack">
+An opening paragraph, then a row per piece, sides alternating:
+<Study piece="gait-validation">What this one did and showed.</Study>
+<Study piece="balance-validation">What this one did and showed.</Study>
+</Section>
+
 <Section id="kinect" pieces="kinect-essay" layout="essay">
 Longer writing, with the picture to the side.
 <Pull>One line worth pulling out.</Pull>
@@ -151,7 +157,7 @@ A section with no piece: words and figures only.
 </Section>
 ```
 
-`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left. `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
+`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `stack` (a `<Study>` row per piece; videos there play silently while on screen), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left. `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
 
 ## Long-form pages (explainers and essays)
 

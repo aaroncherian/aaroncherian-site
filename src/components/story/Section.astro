@@ -4,7 +4,8 @@
 //   pieces  one id, or several separated by commas (shown side by side)
 //   title   override the heading (handy for a group, e.g. "Validation")
 //   layout  "side" (picture + words beside it), "set" (all images of a set), "row" (several pieces in a row),
-//           "essay" (words first and wide, picture to the side), "text" (words only). Chosen for you if left out.
+//           "essay" (words first and wide, picture to the side), "text" (words only),
+//           "stack" (your words, then a <Study piece="…"> row for each piece, sides alternating). Chosen for you if left out.
 //   flip    put the words on the left
 import { getContent } from '../../lib/content';
 import { kindLabel } from '../../lib/media';
@@ -15,7 +16,7 @@ interface Props {
   id: string;
   pieces?: string;
   title?: string;
-  layout?: 'side' | 'set' | 'row' | 'essay' | 'text';
+  layout?: 'side' | 'set' | 'row' | 'essay' | 'text' | 'stack';
   kicker?: string;
   flip?: boolean;
 }
@@ -46,6 +47,8 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
   {missing.length > 0 && <p class="warn">Not in pieces.csv: {missing.join(', ')}</p>}
 
   {layout === 'text' && <div class="ess"><slot /></div>}
+
+  {layout === 'stack' && <div class="stack"><slot /></div>}
 
   {layout === 'side' && one && (
     <div class="row">

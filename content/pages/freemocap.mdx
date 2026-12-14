@@ -4,13 +4,35 @@ lede: Free, open-source markerless motion capture from a few synchronized webcam
 role: |
   Chief Scientific Officer, FreeMoCap Foundation
   Core maintainer for about six years
-intro: "I work across the whole of it: the software, its validation, the biomechanics toolkit, the user community, and the drawings and writing that teach people how to use it."
+intro: "Motion capture usually means a dedicated lab, reflective markers and an expensive camera system. FreeMoCap replaces them with a few consumer webcams and free, open-source software, to widen where, how and by whom movement can be measured. I work across the whole of it: the software, its validation, the biomechanics toolkit, the user community, and the drawings and writing that teach people how to use it."
 hero: freemocap/hero
 heroRatio: "16:10"
 links:
   - { label: "freemocap.org", href: "https://freemocap.org" }
   - { label: "GitHub", href: "https://github.com/freemocap/freemocap" }
 ---
+
+<Section id="validation" title="Validation" pieces="gait-validation, balance-validation, prosthetics-tracking" layout="stack">
+Each study recorded the same movements with FreeMoCap and with a marker-based lab system at the same time, then compared the two. FreeMoCap ran on six inexpensive USB webcams, and because its pose estimators can be swapped in and out, every recording could be processed more than one way to see how much that choice matters.
+
+<Study piece="gait-validation">
+People walked on a treadmill that sped up in steps, from a slow stroll to a very fast walk. Joint positions, joint angles, and gait measures like stride length and step timing all agreed closely with the marker-based system.
+
+The range of speeds showed something a single-speed test would miss: each pose estimator leaves its own fingerprint on the data, from one tracker's smoothing lagging behind at slow speeds to another drawing the whole skeleton slightly too large.
+</Study>
+
+<Study piece="balance-validation">
+People stood as still as they could through a standard clinical balance test: eyes open and closed, on firm ground and on foam. The movements here are tiny, so the question was whether FreeMoCap could see them at all.
+
+With MediaPipe it could. FreeMoCap followed the body's sway closely and picked up each step up in difficulty the way the lab system did. The other two trackers were too jittery from frame to frame to tell the conditions apart, most likely because MediaPipe smooths its output over time and they don't.
+</Study>
+
+<Study piece="prosthetics-tracking">
+A person with an above-knee prosthesis walked while the prosthesis's length, ankle angle and toe direction were adjusted in small, known steps.
+
+Off-the-shelf pose estimators couldn't track the prosthesis, so I trained a custom DeepLabCut model on it and plugged it into the pipeline. With it, FreeMoCap followed the length, ankle and toe adjustments: the kind of objective feedback prosthetists don't usually have when aligning a leg in clinic.
+</Study>
+</Section>
 
 <Section id="pixel" pieces="pixel-to-3d">
 How does a pixel in a webcam video become a point in 3D space? This explainer walks through it one step at a time (reference frames, the pinhole camera, calibration and triangulation) in plain language and drawings, for anyone who has used markerless motion capture and wondered what's happening under the hood.
@@ -24,10 +46,6 @@ It began as a chapter of my dissertation, written after a calibration bug finall
 [What the guide covers, who it's for, and how Skelly carries you through it.]
 
 <More href="#">Read the guide →</More>
-</Section>
-
-<Section id="validation" title="Validation" pieces="gait-validation, balance-validation, prosthetics-tracking, calibration">
-[What FreeMoCap was compared against, and what the comparisons showed.]
 </Section>
 
 <Section id="cards" pieces="business-cards" flip>

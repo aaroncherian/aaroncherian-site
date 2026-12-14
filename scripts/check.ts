@@ -48,6 +48,9 @@ if (fs.existsSync(PAGES_DIR)) {
         else if (content.piece[p].project !== id) issues.push({ level: 'warning', file, line: lineOf(m.index!), message: `"${p}" belongs to ${content.piece[p].project}, not ${id}.` });
       }
     }
+    for (const m of text.matchAll(/<Study\b[^>]*\bpiece\s*=\s*"([^"]+)"/g)) {
+      if (!content.piece[m[1]]) issues.push({ level: 'error', file, line: lineOf(m.index!), message: `<Study piece="${m[1]}">: no piece with that id in pieces.csv.` });
+    }
     for (const m of text.matchAll(/<Figure\b[^>]*\bsrc\s*=\s*"([^"]+)"/g)) {
       const src = m[1];
       const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
