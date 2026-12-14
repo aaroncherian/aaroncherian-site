@@ -5,6 +5,10 @@
 // Triggers that share a data-zoom-group (the images of a set) open as a gallery: ‹ › buttons, the left and right
 // arrow keys, or a swipe go to the previous and next ones.
 
+// How big a picture opens on screens wider than a phone: it fits inside this share of the screen's width and
+// height (but is never squeezed below atLeast pixels wide on a small laptop). Click the picture to zoom in from there.
+const OPEN_SIZE = { width: 0.3, height: 0.6, atLeast: 600 };
+
 const triggers = [...document.querySelectorAll<HTMLElement>('[data-zoom]')];
 
 if (triggers.length) {
@@ -19,7 +23,7 @@ if (triggers.length) {
       <span class="zm-count" aria-live="polite"></span>
       <span class="zm-hint"></span>
       <button type="button" data-z="out" aria-label="Zoom out">−</button>
-      <button type="button" data-z="fit">Fit</button>
+      <button type="button" data-z="fit">Reset</button>
       <button type="button" data-z="in" aria-label="Zoom in">+</button>
       <button type="button" data-z="close">Close ✕</button>
     </div>`;
@@ -38,9 +42,14 @@ if (triggers.length) {
   const maxS = () => Math.max(2, fitS * 2);
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
 
+  const prevBtn = dlg.querySelector<HTMLElement>('.zm-prev')!, nextBtn = dlg.querySelector<HTMLElement>('.zm-next')!;
   const apply = () => {
     pic.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
     stage.classList.toggle('zoomed', s > fitS * 1.01);
+    // ‹ › sit just beside the picture, or at the screen's edges once it's bigger than the screen
+    const gap = 12, bw = prevBtn.offsetWidth || 52;
+    prevBtn.style.left = `${Math.max(gap, x - bw - gap)}px`;
+    nextBtn.style.left = `${Math.min(W() - bw - gap, x + natW * s + gap)}px`;
   };
   // keep the picture on screen: centred along any side where it's smaller than the stage
   const clamp = () => {
@@ -48,13 +57,12 @@ if (triggers.length) {
     x = w <= W() ? (W() - w) / 2 : Math.min(0, Math.max(W() - w, x));
     y = h <= H() ? (H() - h) / 2 : Math.min(0, Math.max(H() - h, y));
   };
-  // the scale that shows the whole picture: on a phone it fills the screen; on anything wider it stays
-  // a comfortable size (at most 1400 px wide, three quarters of the width, 85% of the height), leaving
-  // room at the sides for ‹ › in a gallery
+  // the scale a picture opens at. On a phone it fills the screen; on anything wider it opens at OPEN_SIZE
   const fitScale = () => {
-    const wide = W() > 900;
-    const w = wide ? Math.min(W() - (list.length > 1 ? 136 : 16), W() * 0.75, 1400) : W() - 16;
-    const h = wide ? H() * 0.85 : H() - 16;
+    if (W() <= 900) return Math.min((W() - 16) / natW, (H() - 16) / natH);
+    const room = W() - (list.length > 1 ? 136 : 16);
+    const w = Math.min(room, Math.max(W() * OPEN_SIZE.width, OPEN_SIZE.atLeast));
+    const h = Math.min(H() - 16, Math.max(H() * OPEN_SIZE.height, OPEN_SIZE.atLeast * 0.6));
     return Math.min(w / natW, h / natH);
   };
   const fit = () => {

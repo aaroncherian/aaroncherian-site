@@ -155,7 +155,7 @@ html.zm-open { overflow: hidden; }
 .zm-nav:hover { border-color: var(--gold); }
 .zoomer.gallery .zm-nav { display: flex; }
 .zm-prev { left: 12px; }
-.zm-next { right: 12px; }
+.zm-next { left: calc(100% - 64px); }
 /* in a set of pictures the zoom label only shows on hover, so it doesn't repeat on every card */
 .set .zbadge { opacity: 0; }
 .set .zoomable:hover .zbadge, .set .zoomable:focus-visible .zbadge { opacity: 1; }
@@ -166,6 +166,5 @@ html.zm-open { overflow: hidden; }
   .zm-bar { gap: 6px; }
   .zm-bar button { padding: 0 10px; }
   .zm-nav { width: 40px; height: 48px; font-size: 26px; background: rgba(12, 17, 28, 0.6); }
-  .zm-prev { left: 4px; }
-  .zm-next { right: 4px; }
+
 }
