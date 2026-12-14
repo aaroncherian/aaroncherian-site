@@ -42,7 +42,7 @@ const cls = ['wplate', wide && 'wide', narrow && 'narrow', dark && 'dark'].filte
     ) : pic ? (
       <button type="button" class="zoomable" data-zoom={pic.full} data-zoom-w={Math.min(2200, pic.width)} data-zoom-h={Math.round((pic.height * Math.min(2200, pic.width)) / pic.width)} data-zoom-caption={n ? `Figure ${n}` : (alt ?? caption ?? '')} aria-label={`${n ? `Figure ${n}` : 'Figure'}: open full screen to zoom in`}>
         <img src={pic.full} srcset={`${pic.src} ${Math.min(wide ? 1200 : 900, pic.width)}w, ${pic.full} ${Math.min(2200, pic.width)}w`} sizes={sizes} width={pic.width} height={pic.height} alt={alt ?? caption ?? src} loading="lazy" decoding="async" />
-        <span class="zbadge" aria-hidden="true">Zoom</span>
+        <span class="zbadge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.75"/><path d="M10 10l4.5 4.5M6.5 4.5v4M4.5 6.5h4"/></svg>Zoom</span>
       </button>
     ) : (
       <span class="ph" style={`aspect-ratio:${r.toFixed(4)}`}>{item.expected}</span>

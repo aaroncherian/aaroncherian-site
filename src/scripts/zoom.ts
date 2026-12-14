@@ -1,5 +1,6 @@
-// Click a picture marked data-zoom to see it full screen. Scroll or pinch to zoom, drag to move around,
-// double-click (or double-tap) to jump in and back out, + / − / 0 and the arrow keys work too, Esc or ✕ closes.
+// Click a picture marked data-zoom to see it full screen. Then click (or tap) the picture to zoom in on that spot,
+// and click again to zoom back out; drag to move around while zoomed in. Click outside the picture, press Esc or
+// use ✕ to close. Scrolling, pinching, + / − / 0 and the arrow keys zoom and move too.
 // The trigger carries the large file's URL and size: data-zoom="url" data-zoom-w="2550" data-zoom-h="3300".
 
 const triggers = [...document.querySelectorAll<HTMLElement>('[data-zoom]')];
@@ -11,7 +12,7 @@ if (triggers.length) {
     <div class="zm-stage"><img class="zm-img" alt="" draggable="false"></div>
     <div class="zm-bar">
       <span class="zm-cap"></span>
-      <span class="zm-hint">Scroll or pinch to zoom · drag to move</span>
+      <span class="zm-hint">Click to zoom in or out · drag to move · click outside to close</span>
       <button type="button" data-z="out" aria-label="Zoom out">−</button>
       <button type="button" data-z="fit">Fit</button>
       <button type="button" data-z="in" aria-label="Zoom in">+</button>
@@ -112,18 +113,22 @@ if (triggers.length) {
     zoomAt(s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - r.left, e.clientY - r.top);
   }, { passive: false });
 
-  // dragging, pinching and double-tapping, for mouse, pen and touch alike
+  // dragging and pinching, for mouse, pen and touch alike; a click or tap that doesn't move zooms in or out
   const pts = new Map<number, { x: number; y: number }>();
   let pinch: { d: number; s: number } | null = null;
-  let moved = 0, lastTap = 0, lastTapAt = { x: 0, y: 0 };
+  let moved = 0, pinched = false;
   const local = (e: PointerEvent) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const spread = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; };
+  const onPicture = (p: { x: number; y: number }) => p.x >= x && p.x <= x + natW * s && p.y >= y && p.y <= y + natH * s;
+  // how far one click zooms: to the picture's own pixels, or further if it's small, but no further than max
+  const closer = () => Math.min(maxS(), Math.max(fitS * 2.5, 1));
 
   stage.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
     stage.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, local(e));
-    if (pts.size === 1) moved = 0;
-    if (pts.size === 2) pinch = { d: spread().d, s };
+    if (pts.size === 1) { moved = 0; pinched = false; }
+    if (pts.size === 2) { pinch = { d: spread().d, s }; pinched = true; }
     stage.classList.add('dragging');
   });
   stage.addEventListener('pointermove', (e) => {
@@ -134,13 +139,14 @@ if (triggers.length) {
     if (pts.size === 2 && pinch) {
       const { d, mx, my } = spread();
       zoomAt(pinch.s * (d / pinch.d), mx, my);
-      moved += 10;
     } else if (pts.size === 1) {
-      x += now.x - prev.x;
-      y += now.y - prev.y;
       moved += Math.abs(now.x - prev.x) + Math.abs(now.y - prev.y);
-      clamp();
-      apply();
+      if (s > fitS * 1.01) {
+        x += now.x - prev.x;
+        y += now.y - prev.y;
+        clamp();
+        apply();
+      }
     }
   });
   const up = (e: PointerEvent) => {
@@ -148,17 +154,10 @@ if (triggers.length) {
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
     if (pts.size === 0) stage.classList.remove('dragging');
-    if (!at || pts.size > 0 || moved > 6 || e.type === 'pointercancel') return;
-    // a tap: two in quick succession zoom in on that spot, or back out to fit
-    const t = performance.now();
-    if (t - lastTap < 320 && Math.hypot(at.x - lastTapAt.x, at.y - lastTapAt.y) < 30) {
-      if (s > fitS * 1.01) fit();
-      else zoomAt(Math.min(maxS(), fitS * 3), at.x, at.y);
-      lastTap = 0;
-    } else {
-      lastTap = t;
-      lastTapAt = at;
-    }
+    if (!at || pts.size > 0 || pinched || moved > 6 || e.type === 'pointercancel') return;
+    if (!onPicture(at)) close();
+    else if (s > fitS * 1.01) fit();
+    else zoomAt(closer(), at.x, at.y);
   };
   stage.addEventListener('pointerup', up);
   stage.addEventListener('pointercancel', up);

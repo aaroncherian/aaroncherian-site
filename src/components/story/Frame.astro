@@ -33,7 +33,7 @@ const zw = z ? Math.min(4000, z.width) : 0;
       ) : m.img && z ? (
         <button type="button" class="zoomable" data-zoom={z.full} data-zoom-w={zw} data-zoom-h={Math.round((z.height * zw) / z.width)} data-zoom-caption={alt} aria-label={`${alt}: open full screen to zoom in`}>
           <img src={m.img.src} width={m.img.width} height={m.img.height} alt={alt} loading="lazy" decoding="async" />
-          <span class="zbadge" aria-hidden="true">Zoom in</span>
+          <span class="zbadge" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.75"/><path d="M10 10l4.5 4.5M6.5 4.5v4M4.5 6.5h4"/></svg>Zoom in</span>
         </button>
       ) : m.img ? (
         <img src={m.img.src} width={m.img.width} height={m.img.height} alt={alt} loading="lazy" decoding="async" />

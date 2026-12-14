@@ -157,7 +157,7 @@ A section with no piece: words and figures only.
 </Section>
 ```
 
-`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `stack` (a `<Study>` row per piece; videos there play silently while on screen), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left, and `zoom` to let its pictures open full screen when clicked, where they can be zoomed into and dragged around (for posters and other dense graphics: `<Section id="guide" pieces="skelly-guide" layout="essay" zoom>`). `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
+`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `stack` (a `<Study>` row per piece; videos there play silently while on screen), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left, and `zoom` to let its pictures open full screen when clicked: click the picture to zoom in on a spot, click again to zoom out, click outside it to close (for posters and other dense graphics: `<Section id="guide" pieces="skelly-guide" layout="essay" zoom>`). `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
 
 ## Long-form pages (explainers and essays)
 

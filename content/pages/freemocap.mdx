@@ -13,39 +13,39 @@ links:
 ---
 
 <Section id="validation" title="Validation" pieces="gait-validation, balance-validation, prosthetics-tracking" layout="stack">
-Each study recorded the same movements with FreeMoCap and with a marker-based lab system at the same time, then compared the two. FreeMoCap ran on six inexpensive USB webcams, and because its pose estimators can be swapped in and out, every recording could be processed more than one way to see how much that choice matters.
+My PhD asked whether FreeMoCap, running on inexpensive webcams, gives measurements that researchers and clinicians can actually use. For each study I recorded people with FreeMoCap and a marker-based lab system at the same time and compared the two. Because FreeMoCap's pose estimators can be swapped in and out, I also processed every recording more than one way, to see how much that choice matters.
 
 <Study piece="gait-validation">
-People walked on a treadmill that sped up in steps, from a slow stroll to a very fast walk. Joint positions, joint angles, and gait measures like stride length and step timing all agreed closely with the marker-based system.
+I started with walking, since changes in how people walk are an early window into health. Participants walked on a treadmill that sped up in steps, from a slow stroll to a very fast walk, and FreeMoCap's joint angles and gait measures like stride length and step timing agreed closely with the lab system.
 
-The range of speeds showed something a single-speed test would miss: each pose estimator leaves its own fingerprint on the data, from one tracker's smoothing lagging behind at slow speeds to another drawing the whole skeleton slightly too large.
+Testing across speeds showed something a single-speed test would miss: each pose estimator leaves its own fingerprint on the data, from one tracker's smoothing lagging behind at slow speeds to another drawing the whole skeleton slightly too large.
 </Study>
 
 <Study piece="balance-validation">
-People stood as still as they could through a standard clinical balance test: eyes open and closed, on firm ground and on foam. The movements here are tiny, so the question was whether FreeMoCap could see them at all.
+Balance tests in clinics are often scored with little more than a stopwatch, so I wanted to see whether FreeMoCap could add real measurement to one. Participants stood as still as they could through a standard clinical test: eyes open and closed, on firm ground and on foam.
 
-With MediaPipe it could. FreeMoCap followed the body's sway closely and picked up each step up in difficulty the way the lab system did. The other two trackers were too jittery from frame to frame to tell the conditions apart, most likely because MediaPipe smooths its output over time and they don't.
+The movements are tiny, but with MediaPipe, FreeMoCap followed the body's sway closely and picked up each step up in difficulty the way the lab system did. The other two trackers were too jittery from frame to frame to tell the conditions apart, most likely because MediaPipe smooths its output over time and they don't.
 </Study>
 
 <Study piece="prosthetics-tracking">
-A person with an above-knee prosthesis walked while the prosthesis's length, ankle angle and toe direction were adjusted in small, known steps.
+Prosthetists align a prosthetic leg largely by watching the person walk and listening to how it feels, so I wanted to see whether FreeMoCap could give them objective feedback in clinic. A person with an above-knee prosthesis walked while we adjusted its length, ankle angle and toe direction in small, known steps.
 
-Off-the-shelf pose estimators couldn't track the prosthesis, so I trained a custom DeepLabCut model on it and plugged it into the pipeline. With it, FreeMoCap followed the length, ankle and toe adjustments: the kind of objective feedback prosthetists don't usually have when aligning a leg in clinic.
+Off-the-shelf pose estimators couldn't track the prosthesis, so I trained a custom DeepLabCut model on it and plugged it into FreeMoCap. With it, the system followed each of those adjustments.
 </Study>
 </Section>
 
 <Section id="pixel" pieces="pixel-to-3d">
-How does a pixel in a webcam video become a point in 3D space? This explainer walks through it one step at a time (reference frames, the pinhole camera, calibration and triangulation) in plain language and drawings, for anyone who has used markerless motion capture and wondered what's happening under the hood.
+I wrote this after a calibration bug finally made me learn the math under FreeMoCap properly, and found that no single resource connected the pieces for markerless motion capture. It walks from a pixel in a webcam video to a point in 3D (reference frames, the pinhole camera, calibration and triangulation) in plain language and drawings, for anyone who has used markerless motion capture and wondered what's happening under the hood.
 
-It began as a chapter of my dissertation, written after a calibration bug finally made me learn the math properly.
+It began as a chapter of my dissertation.
 
 <More href="/writing/pixel-to-point/">Read the explainer →</More>
 </Section>
 
 <Section id="guide" pieces="skelly-guide" toc="Skelly's Guide" layout="essay" zoom>
-FreeMoCap on a single page: recording synchronized video, finding joints in each frame, calibrating the cameras and reconstructing motion in 3D, with tips for recording good captures and where the data can go next, from animation to research to teaching.
+I made Skelly's Guide as a cheat sheet for FreeMoCap: one page that explains what's going on at each step, from synchronized recording and pose estimation to calibration and 3D reconstruction, while also giving practical tips for recording good captures.
 
-It's the one-page version of the explainer above, and some of the same drawings appear in both.
+It's printed on the back of the ChArUco calibration boards we send out.
 </Section>
 
 <Section id="cards" pieces="business-cards" flip>
@@ -55,7 +55,7 @@ It's the one-page version of the explainer above, and some of the same drawings 
 <Section id="kinect" pieces="kinect-essay" layout="essay">
 A lot can happen in six days. A tired graduate student can write the bulk of his dissertation. A gaming system might reshape an entire landscape.
 
-The preface to my dissertation: how a $150 gaming accessory, a $3,000 bounty and six days of open-source hacking put motion capture in reach of researchers, and why I think it was the pairing of cheap hardware with open software, not the device itself, that changed things.
+I wrote this as the preface to my dissertation: how a $150 gaming accessory, a $3,000 bounty and six days of open-source hacking put motion capture in reach of researchers, and why I think it was the pairing of cheap hardware with open software, not the device itself, that changed things.
 
 <Pull>Commercially, the Kinect was a failure. Its lasting impact, however, was not a commercial one.</Pull>
 
