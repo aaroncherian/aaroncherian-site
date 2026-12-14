@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { satteri } from '@astrojs/markdown-satteri';
+import katex from 'katex';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -58,8 +60,26 @@ function content() {
   };
 }
 
+// Draws the page's math with KaTeX when the site is built, so readers' browsers don't have to
+const tex = (/** @type {string} */ value, /** @type {boolean} */ displayMode) => katex.renderToString(value, { displayMode, throwOnError: false, output: 'htmlAndMathml' });
+const mathToKatex = {
+  name: 'math-to-katex',
+  /** @param {any} node @param {any} ctx */
+  math(node, ctx) { ctx.replaceNode(node, { raw: tex(node.value, true), mdxExpressions: false }); },
+  /** @param {any} node @param {any} ctx */
+  inlineMath(node, ctx) { ctx.replaceNode(node, { raw: tex(node.value, false), mdxExpressions: false }); },
+};
+
 export default defineConfig({
   site: site.url,
+  markdown: {
+    // Math in .md and .mdx pages is written between double dollar signs: $$x = PX$$ inside a sentence,
+    // or on lines of its own for a displayed equation. A single $ stays a dollar sign ($20 webcams).
+    processor: satteri({
+      features: { math: { singleDollarTextMath: false } },
+      mdastPlugins: [mathToKatex],
+    }),
+  },
   integrations: [mdx(), content()],
   trailingSlash: 'ignore',
 });

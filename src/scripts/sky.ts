@@ -141,6 +141,10 @@ export function startSky() {
       const link = f('link') as HTMLAnchorElement;
       link.hidden = !pt.link;
       link.href = pt.link || '#';
+      // an outside link opens in a new tab; a page on this site (like /writing/…) opens in place
+      const outside = /^https?:/.test(pt.link || '');
+      link.target = outside ? '_blank' : '';
+      link.textContent = outside ? 'Open it ↗' : 'Read it →';
       const set = f('set');
       set.hidden = !pt.openSet;
       set.textContent = pt.setLabel;

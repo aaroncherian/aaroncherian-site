@@ -1,0 +1,61 @@
+/* Long-form pages (content/writing/*.mdx): one reading column, with figures that can run wider. */
+.wh { display: flex; flex-direction: column; gap: 18px; max-width: 720px; margin: 0 auto; padding: clamp(40px, 8vw, 88px) 0 clamp(28px, 4vw, 40px); }
+.wh h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(50px, 12vw, 88px); line-height: 0.98; color: var(--ink-hi); text-wrap: balance; }
+.wh .lede { text-wrap: pretty; }
+
+.wtoc { display: flex; flex-direction: column; max-width: 720px; margin: 0 auto clamp(16px, 3vw, 28px); padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wtoc a { display: flex; align-items: baseline; gap: 14px; min-height: 40px; padding-top: 8px; font-family: var(--serif); font-size: 19px; text-decoration: none; color: var(--ink); }
+.wtoc a small { flex: none; width: 2ch; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--gold); }
+
+/* the column: text is 720px wide; .wide figures can take up to 1100px */
+.prose { max-width: 1100px; margin: 0 auto; padding-bottom: clamp(40px, 8vw, 80px); border-bottom: 1px solid var(--line); }
+.prose > * { max-width: 720px; margin-left: auto; margin-right: auto; }
+.prose > .wide { max-width: none; }
+.prose p, .prose li { margin-top: 0; margin-bottom: 0; font-family: var(--serif); font-size: 22px; line-height: 1.6; color: var(--ink-soft); text-wrap: pretty; }
+.prose > p + p, .prose > p + ul, .prose > p + ol, .prose > ul + p, .prose > ol + p { margin-top: 1em; }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 0.4em; }
+.prose h2 { margin-top: 2.4em; margin-bottom: 0.7em; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(30px, 6.5vw, 40px); line-height: 1.1; color: var(--ink-hi); scroll-margin-top: 16px; text-wrap: balance; }
+.prose h3 { margin-top: 2.2em; margin-bottom: 0.8em; font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.prose > h2:first-child, .prose > h3:first-child, .prose > p:first-child { margin-top: 0; }
+.prose strong { font-weight: 600; color: var(--ink-hi); }
+.prose a { color: var(--gold-hi); }
+.prose hr { margin: 2.4em auto; border: none; border-top: 1px solid var(--line); }
+.prose .pull { margin-top: 1.4em; margin-bottom: 1.4em; }
+.prose .note { margin-top: 1.6em; margin-bottom: 1.6em; }
+
+/* math (KaTeX) */
+.prose .katex { font-size: 0.92em; color: var(--ink-hi); }
+.prose .katex-display { margin: 1.2em auto; padding: 6px 0; overflow-x: auto; overflow-y: hidden; font-size: 22px; }
+.prose .katex-display > .katex { font-size: 1.05em; }
+
+/* figures */
+.wplate { margin-top: 2.2em; margin-bottom: 2.4em; }
+.wplate.narrow { max-width: 460px; }
+.wplate .paper { border: 1px solid var(--frame); background: #fff; padding: clamp(8px, 2vw, 22px); }
+.wplate.dark .paper { background: var(--panel); padding: 10px; }
+.wplate img, .wplate video { display: block; width: 100%; height: auto; }
+.wplate video { background: #000; }
+.wplate .ph { display: flex; align-items: center; justify-content: center; width: 100%; font-size: 10px; letter-spacing: 0.1em; color: #7d879b; background: #eef0f4; }
+.wplate figcaption { display: flex; gap: 16px; margin-top: 12px; font-size: 12px; line-height: 1.7; color: var(--muted); }
+.wplate figcaption .k { flex: none; padding-top: 2px; }
+.wplate.wide figcaption { max-width: 820px; }
+.wplate figcaption .katex { color: var(--ink); }
+
+/* footnotes */
+.prose .footnotes { margin-top: 3em; padding-top: 1.4em; border-top: 1px solid var(--line); }
+.prose .footnotes ol { margin: 0; padding-left: 1.6em; }
+.prose .footnotes li, .prose .footnotes p { font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--muted); }
+.prose .footnotes li + li { margin-top: 0.8em; }
+.prose .footnotes a { color: var(--gold); word-break: break-word; }
+.prose sup { line-height: 0; font-size: 1em; vertical-align: 0.55em; }
+.prose sup a, .prose a[data-footnote-ref] { font-family: var(--mono); font-size: 0.55em; text-decoration: none; color: var(--gold); }
+.prose [data-footnote-ref]::before { content: '['; }
+.prose [data-footnote-ref]::after { content: ']'; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .prose p, .prose li { font-size: 20px; line-height: 1.55; }
+  .wplate figcaption { flex-direction: column; gap: 4px; }
+  .wtoc a { font-size: 18px; }
+}

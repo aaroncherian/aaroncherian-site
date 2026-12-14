@@ -24,13 +24,13 @@ export interface Img {
 }
 
 /** A small version for the sky and a large one for plates and pages. */
-export async function img(file: MediaFile | undefined, small = 480, large = 1800): Promise<Img | null> {
+export async function img(file: MediaFile | undefined, small = 480, large = 1800, quality?: number): Promise<Img | null> {
   if (!file) return null;
   const key = '/' + file.rel;
   const meta = images[key]?.default;
   if (meta) {
-    const s = await getImage({ src: meta, width: Math.min(small, meta.width), format: 'webp' });
-    const l = await getImage({ src: meta, width: Math.min(large, meta.width), format: 'webp' });
+    const s = await getImage({ src: meta, width: Math.min(small, meta.width), format: 'webp', quality });
+    const l = await getImage({ src: meta, width: Math.min(large, meta.width), format: 'webp', quality });
     return { src: s.src, full: l.src, width: meta.width, height: meta.height };
   }
   const url = files[key];

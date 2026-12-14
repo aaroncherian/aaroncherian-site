@@ -1,0 +1,53 @@
+---
+// <Plate n="3" src="freemocap/pixel-to-point/summary" caption="What the figure shows." wide />
+// or, for a caption with math or emphasis in it, write the caption between the tags:
+// <Plate n="4" src="…">So $$x = PX$$ can be solved for *P*.</Plate>
+// A numbered figure for a long-form page (content/writing/*.mdx), printed on a white plate so drawings
+// made on white paper read as they were drawn. Videos work too (src without an extension finds .mp4).
+//   n        the figure's number, shown as "Figure n" (leave out for no number)
+//   src      a path inside media/ (the extension can be left off)
+//   caption  the caption under it
+//   alt      a description for screen readers (defaults to the caption)
+//   wide     let it run wider than the text column (for wide drawings)
+//   narrow   keep it small and centred (for tall pictures)
+//   dark     a dark plate instead of white (for photos, or video with a dark background)
+import { resolveMedia, parseRatio } from '../../lib/content';
+import { img, fileUrl } from '../../lib/media';
+
+interface Props {
+  n?: string | number;
+  src: string;
+  caption?: string;
+  alt?: string;
+  ratio?: string;
+  wide?: boolean;
+  narrow?: boolean;
+  dark?: boolean;
+}
+const { n, src, caption, alt, ratio = '16:9', wide, narrow, dark } = Astro.props;
+const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
+const video = fileUrl(item.video);
+// drawings carry small type, so they're kept sharp: up to 2200 px wide, at high quality
+const pic = await img(item.still, wide ? 1200 : 900, 2200, 90);
+const r = pic && pic.width && pic.height ? pic.width / pic.height : parseRatio(ratio) ?? 16 / 9;
+const sizes = wide ? '(min-width: 1200px) 1100px, 92vw' : narrow ? '(min-width: 600px) 460px, 92vw' : '(min-width: 800px) 720px, 92vw';
+const hasSlot = Astro.slots.has('default');
+const cls = ['wplate', wide && 'wide', narrow && 'narrow', dark && 'dark'].filter(Boolean).join(' ');
+---
+<figure class={cls} id={n ? `figure-${n}` : undefined}>
+  <div class="paper">
+    {video ? (
+      <video src={video} poster={pic?.full} controls muted loop playsinline preload="metadata" style={`aspect-ratio:${r.toFixed(4)}`}></video>
+    ) : pic ? (
+      <img src={pic.full} srcset={`${pic.src} ${Math.min(wide ? 1200 : 900, pic.width)}w, ${pic.full} ${Math.min(2200, pic.width)}w`} sizes={sizes} width={pic.width} height={pic.height} alt={alt ?? caption ?? src} loading="lazy" decoding="async" />
+    ) : (
+      <span class="ph" style={`aspect-ratio:${r.toFixed(4)}`}>{item.expected}</span>
+    )}
+  </div>
+  {(n || caption || hasSlot) && (
+    <figcaption>
+      {n && <span class="k">Figure {n}</span>}
+      {hasSlot ? <span><slot /></span> : caption && <span>{caption}</span>}
+    </figcaption>
+  )}
+</figure>

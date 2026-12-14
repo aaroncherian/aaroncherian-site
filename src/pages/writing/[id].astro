@@ -1,0 +1,60 @@
+---
+// A long-form page: an explainer or an essay. Its words live in content/writing/<id>.mdx.
+// Figures are <Plate>s; math goes between $$ … $$; footnotes are written [^1] … [^1]: like any Markdown.
+import { getCollection, render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Base from '../../layouts/Base.astro';
+import '../../styles/story.css';
+import '../../styles/writing.css';
+import { getContent } from '../../lib/content';
+import Plate from '../../components/writing/Plate.astro';
+import Pull from '../../components/story/Pull.astro';
+import Note from '../../components/story/Note.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('writing');
+  return pages.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const fm = entry.data;
+const content = getContent();
+const project = fm.project ? content.project[fm.project] : undefined;
+const piece = fm.piece ? content.piece[fm.piece] : undefined;
+
+// the way back: the piece's section on its project page, else the project page, else the sky
+const backHref = project?.href ? project.href + (piece?.section ? `#${piece.section}` : '') : piece ? `/#${piece.id}` : '/';
+const backLabel = project?.href ? project.name : 'The sky';
+const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
+---
+<Base title={fm.title} description={fm.dek}>
+  <div class="crumb">
+    <div class="trail">
+      <a href={backHref}>← {backLabel}</a>
+      {fm.kicker && <span>{fm.kicker}{project ? ` · ${project.name}` : ''}</span>}
+    </div>
+  </div>
+
+  <header class="wh">
+    {fm.kicker && <span class="k">{fm.kicker}</span>}
+    <h1>{fm.title}</h1>
+    {fm.dek && <p class="lede">{fm.dek}</p>}
+    {fm.source && <p class="role">{fm.source}</p>}
+  </header>
+
+  {fm.contents && toc.length >= 3 && (
+    <nav class="wtoc" aria-label="In this piece">
+      {toc.map((h, i) => <a href={`#${h.slug}`}><small>{String(i + 1).padStart(2, '0')}</small>{h.text}</a>)}
+    </nav>
+  )}
+
+  <article class="prose">
+    <Content components={{ Plate, Pull, Note }} />
+  </article>
+
+  <nav class="nx" aria-label="More">
+    <a href={backHref}><small>Back</small><span>← {backLabel}</span></a>
+    {project?.href && <a href="/" class="r"><small>Everything</small><span>The sky →</span></a>}
+  </nav>
+</Base>

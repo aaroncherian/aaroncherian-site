@@ -7,5 +7,6 @@ Everything the site shows comes from here and from `media/`. The full guide is i
 * **collections.csv**: `id`, `name`, `description`. Pieces join by listing the id in their `collections` column.
 * **site.json**: name, tagline, email, links, bio.
 * **pages/**: one `.mdx` page per story project.
+* **writing/**: one `.mdx` file per long-form page (an explainer, an essay), shown at `/writing/<file name>/`.
 
 After any change, `npm run check` tells you whether it all fits and what's still missing.

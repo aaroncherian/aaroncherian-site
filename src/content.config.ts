@@ -17,4 +17,18 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { pages };
+// Long-form pages (explainers, essays) are MDX files in content/writing/, shown at /writing/<file name>/.
+const writing = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './content/writing' }),
+  schema: z.object({
+    title: z.string(),
+    kicker: z.string().optional(), // small line above the title, e.g. "Explainer" or "Essay"
+    dek: z.string().optional(), // one sentence under the title
+    source: z.string().optional(), // where it first appeared, e.g. "Adapted from Chapter 4 of my dissertation"
+    project: z.string().optional(), // the project it belongs to: the way back goes to its page
+    piece: z.string().optional(), // the piece it's the long form of: the way back goes to that piece's section
+    contents: z.boolean().default(true), // list the ## headings under the title (when there are three or more)
+  }),
+});
+
+export const collections = { pages, writing };

@@ -1,0 +1,32 @@
+---
+title: The Kinect essay
+kicker: Essay
+dek: Six days, a $3,000 bounty, and what a discontinued gaming accessory did for motion capture.
+source: The preface to my PhD dissertation, Northeastern University
+project: freemocap
+piece: kinect-essay
+---
+
+A lot can happen in six days. A tired graduate student can write the bulk of his dissertation. A gaming system might reshape an entire landscape. Of these two events, it is likely that the latter is of greater interest, and so I will briefly detail it here.
+
+In 2010, Microsoft released the Kinect, a gaming peripheral for the Xbox 360 that, unlike other gaming consoles, did not require any controllers to use. Instead, the Kinect used dual infrared emitters/sensors and RGB cameras to create a 3D depth map in real-time.[^shotton] Simply put, the person *was* the controller. Initially, the Kinect was a commercial success, earning the Guinness World Record for "Fastest-Selling Consumer Electronics Device". Over the years however, the Kinect was gradually phased out of use until its official discontinuation in 2017.[^pande]
+
+Commercially, the Kinect was a failure. Its lasting impact, however, was not a commercial one.
+
+Today, there is an abundance of software available to track human movement for the curious user, whether researcher, animator, or hobbyist. Fifteen years ago, this was not the case. Devices that could provide depth and tracking data typically cost tens of thousands of dollars, well out of reach for the everyday consumer. Then suddenly, that same technology was available for a tidy sum of $150. Many developers saw the potential in this software - if it was freed from its proprietary, closed-source chains. The same day the Kinect released, Adafruit, an open-source hardware manufacturer and vendor, posted a $3000 bounty to be awarded to the first person to open-source the Kinect drivers (this contest was actually proposed and funded by a core developer on the Kinect team who had been frustrated with Microsoft's reluctance to offer any PC support).[^cnet]
+
+Within 6 days, the Kinect was hacked, the bounty awarded, and its first open-source driver posted online.
+
+Suddenly, Kinect units were being bought not for gaming, but to create artwork and develop low-cost robotic navigation. Microsoft was reluctant to support such endeavors, but this early work evolved into the OpenKinect community. The scale of community adoption and market demand ultimately led Microsoft to release official PC support in 2012. It was at this point yet another community saw the benefit of this hardware. The biomechanics research and clinical community suddenly had a method of motion capture available to them not gated behind cost or hard-to-parse academic code. There are numerous studies that detail usage of the Kinect for clinical and research use.[^uses] Even though several limitations[^pfister] (e.g., occlusion causing major issues due to the single camera viewpoint) were identified, the cost and availability of the system made it one of the first available-to-researchers systems.
+
+Today, the Kinect is gone. Though later iterations such as the Azure Kinect extended its lifespan as a developer tool, those too have been discontinued. It is my opinion that release of the Kinect itself did not trigger any fundamental change in the research community. In fact, if Microsoft had its way, the system would never have been used for non-gaming purposes at all. Rather, it was the combination of low-cost hardware with open-source software - only made possible because of 6 days in which a community came together to make a piece of technology available for all.
+
+[^shotton]: Shotton, J. et al. Real-time human pose recognition in parts from single depth images.
+
+[^pande]: Pande, A. The slow and painful death of Xbox Kinect. *XDA* (2023). [xda-developers.com/slow-death-xbox-kinect](https://www.xda-developers.com/slow-death-xbox-kinect/)
+
+[^cnet]: Kinect developer claims credit for hack bounty idea. *CNET*. [cnet.com](https://www.cnet.com/culture/kinect-developer-claims-credit-for-hack-bounty-idea/)
+
+[^uses]: For example: Validity of the Microsoft Kinect for assessment of postural control. *Gait & Posture* 36, 372–377 (2012), [doi:10.1016/j.gaitpost.2012.03.033](https://doi.org/10.1016/j.gaitpost.2012.03.033); Jebeli, M., B., A. & Arshi, A. A study on validating KinectV2 in comparison of Vicon system as a motion capture system for using in health engineering in industry. *Nonlinear Engineering* (2017); Yeung, L. F. et al. Evaluation of the Microsoft Kinect as a clinical assessment tool of body sway. *Gait & Posture* 40, 532–538 (2014), [doi:10.1016/j.gaitpost.2014.06.012](https://doi.org/10.1016/j.gaitpost.2014.06.012).
+
+[^pfister]: Pfister, A., West, A. M., Bronner, S. & Noah, J. A. Comparative abilities of Microsoft Kinect and Vicon 3D motion capture for gait analysis. *Journal of Medical Engineering & Technology* 38, 274–280 (2014). [doi:10.3109/03091902.2014.909540](https://doi.org/10.3109/03091902.2014.909540)

@@ -5,7 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadContent, MEDIA_DIR, PAGES_DIR, resolveMedia, type Issue, type MediaItem } from '../src/lib/content';
+import { loadContent, MEDIA_DIR, PAGES_DIR, WRITING_DIR, resolveMedia, type Issue, type MediaItem } from '../src/lib/content';
 import { skyPositions } from '../src/lib/skydata';
 import { desktopOverlaps } from '../src/lib/sky/place';
 import { makeCircleLoops, makeStills } from './lib/stills';
@@ -61,6 +61,34 @@ if (fs.existsSync(PAGES_DIR)) {
       if (!item.still && !item.video) issues.push({ level: 'todo', file, message: `hero "${hero}" not found yet: add ${item.expected}` });
     }
   }
+}
+
+// long-form pages (content/writing/*.mdx)
+const writingIds = new Set<string>();
+if (fs.existsSync(WRITING_DIR)) {
+  for (const f of fs.readdirSync(WRITING_DIR).filter((f: string) => /\.mdx?$/.test(f))) {
+    const file = `writing/${f}`;
+    writingIds.add(f.replace(/\.mdx?$/, ''));
+    const text = fs.readFileSync(path.join(WRITING_DIR, f), 'utf8');
+    const lineOf = (i: number) => text.slice(0, i).split('\n').length;
+    const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+    const field = (k: string) => front.match(new RegExp(`^${k}:\\s*["']?([^"'\\n]+?)["']?\\s*$`, 'm'))?.[1]?.trim();
+    if (!field('title')) issues.push({ level: 'error', file, message: 'needs a title: at the top (between the --- lines).' });
+    const pj = field('project'), pc = field('piece');
+    if (pj && !content.project[pj]) issues.push({ level: 'error', file, message: `project: "${pj}" isn't in projects.csv.` });
+    if (pc && !content.piece[pc]) issues.push({ level: 'error', file, message: `piece: "${pc}" isn't in pieces.csv.` });
+    for (const m of text.matchAll(/<(?:Plate|Figure)\b[^>]*\bsrc\s*=\s*"([^"]+)"/g)) {
+      const src = m[1];
+      const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
+      use(item);
+      if (!item.still && !item.video) issues.push({ level: 'todo', file, line: lineOf(m.index!), message: `figure "${src}" not found yet: add ${item.expected}` });
+    }
+  }
+}
+// a piece whose link points at a long-form page that doesn't exist
+for (const p of content.pieces) {
+  const w = p.link?.match(/^\/writing\/([^/#?]+)/)?.[1];
+  if (w && !writingIds.has(w)) issues.push({ level: 'warning', file: 'pieces.csv', message: `"${p.id}" links to /writing/${w}/ but there's no content/writing/${w}.mdx.` });
 }
 
 // files in media/ that nothing uses yet

@@ -11,6 +11,7 @@ content/
   collections.csv   the filters across projects (Design graphics, Explainers…)
   site.json         your name, tagline, email, links, bio
   pages/            one .mdx file per story project (freemocap.mdx, orpheus.mdx)
+  writing/          one .mdx file per long-form page: explainers and essays (pixel-to-point.mdx, kinect.mdx)
 media/
   freemocap/        one folder per project id; the files are named in pieces.csv
   photography/
@@ -152,6 +153,42 @@ A section with no piece: words and figures only.
 
 `layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left. `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
 
+## Long-form pages (explainers and essays)
+
+A piece that's really a piece of writing gets its own reading page: `content/writing/<name>.mdx`, shown at `aaroncherian.me/writing/<name>/`. The top of the file:
+
+```yaml
+---
+title: From pixel to point
+kicker: Explainer                  # small line above the title
+dek: One sentence under the title.
+source: Adapted from Chapter 4 of my PhD dissertation
+project: freemocap                 # the way back goes to this project's page…
+piece: pixel-to-3d                 # …at this piece's section
+---
+```
+
+Below that, write in Markdown. `## Headings` become the contents list at the top (once there are three or more). Also:
+
+```mdx
+<Plate n="1" src="freemocap/pixel-to-point/frames" caption="What the figure shows." />
+<Plate n="2" src="freemocap/pixel-to-point/summary" wide caption="A wide drawing can run past the text." />
+<Plate n="4" src="freemocap/pixel-to-point/charuco-detection" narrow caption="A tall picture stays small." />
+<Plate n="5" src="freemocap/pixel-to-point/calibration">A caption with math in it: $$x = PX$$.</Plate>
+
+Math goes between double dollar signs: $$X_c = R X_w + t$$ inside a sentence, or on lines of its own:
+
+$$
+x = P X \tag{4}
+$$
+
+A footnote goes where you cite something,[^zhang] and its text anywhere below:
+
+[^zhang]: Zhang, Z. A flexible new technique for camera calibration (2000).
+```
+
+Figures sit on a white plate, so drawings made on white paper read as drawn (add `dark` for a photo). A video works the same way: `src="freemocap/calibration-example"`. A single `$` is always just a dollar sign. To link a piece on the sky to its page, put `/writing/<name>/` in its `link` column; its plate then shows "Read it →".
+
 ## The sky
 
 * Desktop positions are saved in `projects.csv`. A new project with no position is placed in the roomiest free spot; `npm run layout` saves that spot and nudges apart anything crowded.
@@ -185,4 +222,5 @@ Then point `aaroncherian.me` at the host (it's currently on Squarespace, so the 
 | `scripts/media.ts` | Runs the above (and the circle loops) in its own process; `npm run dev` and `npm run build` call it, and `npm run media` runs it by hand |
 | `src/pages/index.astro` | The homepage |
 | `src/pages/projects/[id].astro` | Project pages, from `content/pages/*.mdx` and `src/components/story/*` |
+| `src/pages/writing/[id].astro` | Long-form pages, from `content/writing/*.mdx`, `src/components/writing/Plate.astro` and `src/styles/writing.css`. Math is drawn with KaTeX at build time (`astro.config.mjs`) |
 | `scripts/` | `check`, `add` and `layout` |

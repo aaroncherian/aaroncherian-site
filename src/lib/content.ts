@@ -15,6 +15,7 @@ export const ROOT = process.cwd();
 export const CONTENT_DIR = path.join(ROOT, 'content');
 export const MEDIA_DIR = path.join(ROOT, 'media');
 export const PAGES_DIR = path.join(CONTENT_DIR, 'pages');
+export const WRITING_DIR = path.join(CONTENT_DIR, 'writing');
 export const FILES = {
   pieces: path.join(CONTENT_DIR, 'pieces.csv'),
   projects: path.join(CONTENT_DIR, 'projects.csv'),
