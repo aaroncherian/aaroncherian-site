@@ -7,6 +7,7 @@
 //           "essay" (words first and wide, picture to the side), "text" (words only),
 //           "stack" (your words, then a <Study piece="…"> row for each piece, sides alternating). Chosen for you if left out.
 //   flip    put the words on the left
+//   quote   a line set large across the full width, under the heading and before everything else
 //   zoom    its pictures open full screen when clicked, to zoom into (for posters and other dense graphics);
 //           the images of a set open as a gallery you can step through
 import { getContent } from '../../lib/content';
@@ -22,8 +23,9 @@ interface Props {
   kicker?: string;
   flip?: boolean;
   zoom?: boolean;
+  quote?: string;
 }
-const { id, pieces = '', title, kicker, flip, zoom } = Astro.props;
+const { id, pieces = '', title, kicker, flip, zoom, quote } = Astro.props;
 const content = getContent();
 const ids = pieces.split(',').map((s) => s.trim()).filter(Boolean);
 const ps = ids.map((i) => content.piece[i]).filter(Boolean);
@@ -48,6 +50,8 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
     )}
   </div>
   {missing.length > 0 && <p class="warn">Not in pieces.csv: {missing.join(', ')}</p>}
+
+  {quote && <blockquote class="pull big">{quote}</blockquote>}
 
   {layout === 'text' && <div class="ess"><slot /></div>}
 

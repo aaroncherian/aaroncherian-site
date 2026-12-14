@@ -53,6 +53,7 @@
 .aside { flex: 1 1 300px; max-width: 440px; min-width: 0; margin-left: auto; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--gold-hi); }
 .pull { margin: 0; padding: 4px 0 4px 24px; border-left: 1px solid var(--frame); font-family: var(--serif); font-style: italic; font-size: 28px; line-height: 1.35; color: var(--gold-hi); }
+.pull.big { margin: 0 0 clamp(28px, 5vw, 48px); padding: 6px 0 6px clamp(20px, 3vw, 36px); font-size: clamp(30px, 4vw, 52px); line-height: 1.25; text-wrap: pretty; }
 .note { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid var(--line); background: var(--panel-2); }
 .note div, .note p { font-family: var(--serif); font-size: 18px; line-height: 1.45; color: var(--ink-soft); }
 .sec .fig { margin: 0; }

@@ -147,6 +147,10 @@ Longer writing, with the picture to the side.
 <Pull>One line worth pulling out.</Pull>
 </Section>
 
+<Section id="why" title="Why it matters" quote="A line set large across the page, before the words below.">
+A section with no piece and a big opening quote.
+</Section>
+
 <Section id="idea" title="The idea" kicker="01">
 A section with no piece: words and figures only.
 <Figures cols={2}>
