@@ -57,4 +57,7 @@ const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label')
     <a href={backHref}><small>Back</small><span>← {backLabel}</span></a>
     {project?.href && <a href="/" class="r"><small>Everything</small><span>The sky →</span></a>}
   </nav>
+  <script>
+    import '../../scripts/zoom';
+  </script>
 </Base>

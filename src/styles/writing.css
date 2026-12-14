@@ -59,3 +59,10 @@
   .wplate figcaption { flex-direction: column; gap: 4px; }
   .wtoc a { font-size: 18px; }
 }
+
+/* figures can be clicked to zoom; the label only shows on hover or focus, or always on touch screens */
+.wplate .zoomable { height: auto; }
+.wplate .zoomable img { height: auto; }
+.wplate .zbadge { opacity: 0; }
+.wplate .zoomable:hover .zbadge, .wplate .zoomable:focus-visible .zbadge { opacity: 1; }
+@media (hover: none) { .wplate .zbadge { opacity: 1; } }

@@ -7,6 +7,7 @@
 //           "essay" (words first and wide, picture to the side), "text" (words only),
 //           "stack" (your words, then a <Study piece="…"> row for each piece, sides alternating). Chosen for you if left out.
 //   flip    put the words on the left
+//   zoom    its pictures open full screen when clicked, to zoom into (for posters and other dense graphics)
 import { getContent } from '../../lib/content';
 import { kindLabel } from '../../lib/media';
 import { regionName, type Code } from '../../lib/sky/types';
@@ -19,8 +20,9 @@ interface Props {
   layout?: 'side' | 'set' | 'row' | 'essay' | 'text' | 'stack';
   kicker?: string;
   flip?: boolean;
+  zoom?: boolean;
 }
-const { id, pieces = '', title, kicker, flip } = Astro.props;
+const { id, pieces = '', title, kicker, flip, zoom } = Astro.props;
 const content = getContent();
 const ids = pieces.split(',').map((s) => s.trim()).filter(Boolean);
 const ps = ids.map((i) => content.piece[i]).filter(Boolean);
@@ -52,7 +54,7 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
 
   {layout === 'side' && one && (
     <div class="row">
-      <div class="main"><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} big /></div>
+      <div class="main"><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} big zoom={zoom} /></div>
       <div class="side"><slot /></div>
     </div>
   )}
@@ -62,7 +64,7 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
       <div class="main">
         <div class="set" style={`--cols:${setCols}`}>
           {one.media.map((m, i) => (
-            <Frame item={m} ratio={one.ratio} cell={one.ratio} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} />
+            <Frame item={m} ratio={one.ratio} cell={one.ratio} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} zoom={zoom} />
           ))}
         </div>
       </div>
@@ -75,7 +77,7 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
       <div class="lead"><slot /></div>
       <div class="set" style={`--cols:${Math.min(ps.length, 3)}`}>
         {ps.map((p) => (
-          <Frame item={p.media[0]} ratio={p.ratio} alt={p.alt} placeholder={kindLabel(p.kind)} label={p.title} sub={p.description} />
+          <Frame item={p.media[0]} ratio={p.ratio} alt={p.alt} placeholder={kindLabel(p.kind)} label={p.title} sub={p.description} zoom={zoom} />
         ))}
       </div>
     </>
@@ -84,7 +86,7 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
   {layout === 'essay' && one && (
     <div class="row">
       <div class="ess"><slot /></div>
-      <div class="aside"><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} /></div>
+      <div class="aside"><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} zoom={zoom} /></div>
     </div>
   )}
 </section>

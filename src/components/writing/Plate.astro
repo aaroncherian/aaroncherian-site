@@ -11,6 +11,7 @@
 //   wide     let it run wider than the text column (for wide drawings)
 //   narrow   keep it small and centred (for tall pictures)
 //   dark     a dark plate instead of white (for photos, or video with a dark background)
+// Pictures open full screen when clicked, to zoom into their small print.
 import { resolveMedia, parseRatio } from '../../lib/content';
 import { img, fileUrl } from '../../lib/media';
 
@@ -39,7 +40,10 @@ const cls = ['wplate', wide && 'wide', narrow && 'narrow', dark && 'dark'].filte
     {video ? (
       <video src={video} poster={pic?.full} controls muted loop playsinline preload="metadata" style={`aspect-ratio:${r.toFixed(4)}`}></video>
     ) : pic ? (
-      <img src={pic.full} srcset={`${pic.src} ${Math.min(wide ? 1200 : 900, pic.width)}w, ${pic.full} ${Math.min(2200, pic.width)}w`} sizes={sizes} width={pic.width} height={pic.height} alt={alt ?? caption ?? src} loading="lazy" decoding="async" />
+      <button type="button" class="zoomable" data-zoom={pic.full} data-zoom-w={Math.min(2200, pic.width)} data-zoom-h={Math.round((pic.height * Math.min(2200, pic.width)) / pic.width)} data-zoom-caption={n ? `Figure ${n}` : (alt ?? caption ?? '')} aria-label={`${n ? `Figure ${n}` : 'Figure'}: open full screen to zoom in`}>
+        <img src={pic.full} srcset={`${pic.src} ${Math.min(wide ? 1200 : 900, pic.width)}w, ${pic.full} ${Math.min(2200, pic.width)}w`} sizes={sizes} width={pic.width} height={pic.height} alt={alt ?? caption ?? src} loading="lazy" decoding="async" />
+        <span class="zbadge" aria-hidden="true">Zoom</span>
+      </button>
     ) : (
       <span class="ph" style={`aspect-ratio:${r.toFixed(4)}`}>{item.expected}</span>
     )}

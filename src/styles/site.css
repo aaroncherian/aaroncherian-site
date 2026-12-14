@@ -132,3 +132,26 @@ button { font: inherit; }
   .ft div { flex: none; gap: 2px; }
   .ft div a { display: inline-flex; align-items: center; min-height: 36px; }
 }
+
+/* pictures you can click to see full screen and zoom into (src/scripts/zoom.ts) */
+.zoomable { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.zoomable img { width: 100%; height: 100%; }
+.zbadge { position: absolute; right: 8px; bottom: 8px; padding: 6px 9px; border: 1px solid var(--frame); background: rgba(12, 17, 28, 0.86); font: 500 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-hi); pointer-events: none; transition: opacity 0.2s; }
+.zoomable:hover .zbadge, .zoomable:focus-visible .zbadge { border-color: var(--gold-hi); }
+html.zm-open { overflow: hidden; }
+.zoomer { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #06090f; color: var(--ink); overflow: hidden; }
+.zoomer::backdrop { background: rgba(6, 9, 15, 0.7); }
+.zm-stage { position: absolute; inset: 0 0 60px 0; overflow: hidden; touch-action: none; cursor: zoom-in; user-select: none; }
+.zm-stage.zoomed { cursor: grab; }
+.zm-stage.dragging { cursor: grabbing; }
+.zm-img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; background: #fff; user-select: none; -webkit-user-drag: none; }
+.zm-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 var(--pad); border-top: 1px solid var(--line); background: var(--bg); font-size: 12px; }
+.zm-cap { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--serif); font-size: 18px; color: var(--ink-soft); }
+.zm-hint { flex: none; color: var(--muted); }
+.zm-bar button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: none; font: inherit; font-size: 14px; color: var(--gold-hi); cursor: pointer; }
+.zm-bar button:hover { border-color: var(--gold); }
+@media (max-width: 720px) {
+  .zm-hint { display: none; }
+  .zm-bar { gap: 6px; }
+  .zm-bar button { padding: 0 10px; }
+}

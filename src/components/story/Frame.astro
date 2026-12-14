@@ -2,7 +2,7 @@
 // One picture (or video) in a gold frame, with an optional label underneath.
 // Shows a labelled placeholder until the file is in media/.
 import type { MediaItem } from '../../lib/content';
-import { show } from '../../lib/media';
+import { show, img } from '../../lib/media';
 import { setScale } from '../../lib/sky/set';
 
 interface Props {
@@ -15,17 +15,26 @@ interface Props {
   big?: boolean;
   cell?: number; // in a set: the shape of the first image. A taller image gets the same area as it, so its frame is narrower
   play?: boolean; // a video plays silently while it's on screen (see src/scripts/inview.ts)
+  zoom?: boolean; // a picture opens full screen at its full resolution when clicked (see src/scripts/zoom.ts)
 }
-const { item, ratio, alt, placeholder, label, sub, big, cell, play } = Astro.props;
+const { item, ratio, alt, placeholder, label, sub, big, cell, play, zoom } = Astro.props;
 const m = await show(item, ratio, big ? 1600 : 900, 2000);
 const r = m.ratio;
 const scale = cell && m.img && !m.video ? setScale(r, cell) : 1;
+// for zooming: the picture at its own full size (up to 4000 px wide)
+const z = zoom && m.img && !m.video ? await img(item?.still, 900, 4000, 90) : null;
+const zw = z ? Math.min(4000, z.width) : 0;
 ---
 <figure class="frm" style={scale < 0.97 ? `width:${(scale * 100).toFixed(1)}%;justify-self:center` : undefined}>
   <div class="fr">
     <div class={`sl${m.video ? ' v' : ''}`} style={`aspect-ratio:${r.toFixed(4)}`}>
       {m.video ? (
         <video src={m.video} poster={m.img?.full} controls muted loop playsinline preload="metadata" data-play={play ? '' : undefined}></video>
+      ) : m.img && z ? (
+        <button type="button" class="zoomable" data-zoom={z.full} data-zoom-w={zw} data-zoom-h={Math.round((z.height * zw) / z.width)} data-zoom-caption={alt} aria-label={`${alt}: open full screen to zoom in`}>
+          <img src={m.img.src} width={m.img.width} height={m.img.height} alt={alt} loading="lazy" decoding="async" />
+          <span class="zbadge" aria-hidden="true">Zoom in</span>
+        </button>
       ) : m.img ? (
         <img src={m.img.src} width={m.img.width} height={m.img.height} alt={alt} loading="lazy" decoding="async" />
       ) : (

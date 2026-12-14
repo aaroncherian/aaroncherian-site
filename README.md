@@ -157,7 +157,7 @@ A section with no piece: words and figures only.
 </Section>
 ```
 
-`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `stack` (a `<Study>` row per piece; videos there play silently while on screen), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left. `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
+`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `stack` (a `<Study>` row per piece; videos there play silently while on screen), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left, and `zoom` to let its pictures open full screen when clicked, where they can be zoomed into and dragged around (for posters and other dense graphics: `<Section id="guide" pieces="skelly-guide" layout="essay" zoom>`). `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
 
 ## Long-form pages (explainers and essays)
 
@@ -193,7 +193,7 @@ A footnote goes where you cite something,[^zhang] and its text anywhere below:
 [^zhang]: Zhang, Z. A flexible new technique for camera calibration (2000).
 ```
 
-Figures sit on a white plate, so drawings made on white paper read as drawn (add `dark` for a photo). A video works the same way: `src="freemocap/calibration-example"`. A single `$` is always just a dollar sign. To link a piece on the sky to its page, put `/writing/<name>/` in its `link` column; its plate then shows "Read it →".
+Figures sit on a white plate, so drawings made on white paper read as drawn (add `dark` for a photo), and open full screen to zoom into when clicked. A video works the same way: `src="freemocap/calibration-example"`. A single `$` is always just a dollar sign. To link a piece on the sky to its page, put `/writing/<name>/` in its `link` column; its plate then shows "Read it →".
 
 ## The sky
 
@@ -223,6 +223,7 @@ Then point `aaroncherian.me` at the host (it's currently on Squarespace, so the 
 | `src/lib/sky/place.ts` | Where project systems sit: desktop placement and relaxation, phone packing |
 | `src/lib/sky/desktop.ts`, `phone.ts` | The layout for every state (overview, grid, constellation, plate). Pure functions, also run at build time for the first paint |
 | `src/scripts/sky.ts` | In the browser: state, clicks, and applying the layout to the page |
+| `src/scripts/zoom.ts`, `inview.ts` | On project and long-form pages: the full-screen zoom viewer, and videos that play while on screen |
 | `src/lib/media.ts` | Media URLs; photos are resized with Astro's image service |
 | `scripts/lib/stills.ts` | Makes images from files the site can't show directly, into `media-cache/`: PDF pages (PNG), and a still and a small loop for each video (using a bundled ffmpeg). Run by `check`, and by `astro.config.mjs` for dev and build |
 | `scripts/media.ts` | Runs the above (and the circle loops) in its own process; `npm run dev` and `npm run build` call it, and `npm run media` runs it by hand |
