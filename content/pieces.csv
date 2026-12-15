@@ -43,7 +43,7 @@ bookshelf,Bookshelf,woodwork,"engineering, art",,photo,bookshelf,4x5,,,,,,,,,,,
 family,Family,woodwork,"engineering, art",,photo,family,4x6,,,,,,,,,,,
 poem,Poem,woodwork,"engineering, art",,photo,poem,4x7,,,,,,,,,,,
 avatar,Avatar,woodwork,"engineering, art",,photo,avatar,4x5,,,,,,,,,,,
-imaging-cortex,Imaging the cortex,masters-thesis,"science, engineering",,illustration,imaging-cortex,4x3,,idea,,,,2020,,"Concept art from my master's thesis at Brown, on imaging activity in the mouse cortex.",,,
+imaging-cortex,Thesis objectives,masters-thesis,"science, engineering",,illustration,objectives,,,idea,,,,2020,,"The four objectives of my master's thesis: a whisker stimulator, an IOS imaging system, better analysis, and putting it all together with fluorescence imaging.",,38 62,1.5
 cortex-blood-flow,Blood flow in the cortex,masters-thesis,science,,image,oxygenated-blood-maps,,,imaging,,,,2020,,"Oxygenated blood rushing into the arteries of a mouse cortex after a whisker stimulus, from the analysis I built for my thesis.",,73 25,2.9
 heroic,HEROIC,heroic,art,design-graphics,illustration,heroic,3x4,,,,,,,,,,,
 emg-servo-vid,Muscle-controlled servo,emg-servos,engineering,,gif,emg-servo-vid,3x5,,course,,,,2019,,"From a two-week course I taught to middle and high schoolers: an EMG sensor on the bicep, read by an Arduino, turns a servo as the muscle flexes.",,,
