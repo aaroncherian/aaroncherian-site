@@ -4,8 +4,9 @@
 //   panel  the shape of the picture's panel, the same for every column so the row lines up (default 3:2).
 //          The picture sits in the middle of it and is never shown larger than its own size.
 //   dark   a dark panel instead of white (for photos, or drawings on a dark background)
+//   audio  a sound file inside media/ (e.g. "heroic/tom-theme"), with a small player under the picture
 import { parseRatio, resolveMedia } from '../../lib/content';
-import { img } from '../../lib/media';
+import { fileUrl, img } from '../../lib/media';
 
 interface Props {
   title?: string;
@@ -13,11 +14,13 @@ interface Props {
   alt?: string;
   panel?: string;
   dark?: boolean;
+  audio?: string;
 }
-const { title, src, alt, panel = '3:2', dark } = Astro.props;
+const { title, src, alt, panel = '3:2', dark, audio } = Astro.props;
 const item = src ? resolveMedia('', src.includes('/') ? src : `misc/${src}`) : undefined;
 const pic = await img(item?.still, 900, 900);
 const r = parseRatio(panel) ?? 3 / 2;
+const sound = audio ? fileUrl(resolveMedia('', audio.includes('/') ? audio : `misc/${audio}`).audio) : null;
 ---
 <div class="col">
   {title && <h3>{title}</h3>}
@@ -30,5 +33,10 @@ const r = parseRatio(panel) ?? 3 / 2;
       )}
     </div>
   )}
+  {audio && (sound ? (
+    <audio class="col-a" src={sound} controls preload="metadata" aria-label={title ? `${title}: play` : 'Play'}></audio>
+  ) : (
+    <p class="col-a ph">Sound to add: media/{audio}.mp3</p>
+  ))}
   <div class="col-t"><slot /></div>
 </div>

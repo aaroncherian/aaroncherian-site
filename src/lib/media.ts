@@ -1,5 +1,5 @@
 // Turns media files (found by src/lib/content.ts) into URLs the browser can load.
-// Photos are resized and converted to WebP at build time; GIFs, SVGs and videos are served as they are.
+// Photos are resized and converted to WebP at build time; GIFs, SVGs, videos and sound files are served as they are.
 
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
@@ -12,7 +12,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 );
 // PDFs aren't listed: they're shown as their drawn pages, so the PDF files themselves aren't shipped
 const files = import.meta.glob<string>(
-  ['/media/**/*.{gif,svg,mp4,webm,mov,m4v,GIF,SVG,MP4,WEBM,MOV,M4V}', '/media-cache/**/*.mp4'],
+  ['/media/**/*.{gif,svg,mp4,webm,mov,m4v,mp3,m4a,aac,ogg,wav,GIF,SVG,MP4,WEBM,MOV,M4V,MP3,M4A,AAC,OGG,WAV}', '/media-cache/**/*.mp4'],
   { eager: true, query: '?url', import: 'default' },
 );
 

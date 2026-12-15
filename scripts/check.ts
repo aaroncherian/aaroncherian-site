@@ -24,7 +24,7 @@ let content = loadContent();
 if (await makeCircleLoops(content.circleJobs, say)) content = loadContent(); // sharp loops for zoomed video circles
 const issues: Issue[] = [...content.issues];
 const used = new Set<string>(); // every media file something points at
-const use = (m: MediaItem) => [m.still, m.video, m.pdf].forEach((f) => f && used.add(path.resolve(f.abs)));
+const use = (m: MediaItem) => [m.still, m.video, m.audio, m.pdf].forEach((f) => f && used.add(path.resolve(f.abs)));
 content.pieces.forEach((p) => p.media.forEach(use));
 
 // project pages (content/pages/*.mdx)
@@ -56,6 +56,12 @@ if (fs.existsSync(PAGES_DIR)) {
       const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
       use(item);
       if (!item.still && !item.video) issues.push({ level: 'todo', file, line: lineOf(m.index!), message: `figure "${src}" not found yet: add ${item.expected}` });
+    }
+    for (const m of text.matchAll(/<Column\b[^>]*\baudio\s*=\s*"([^"]+)"/g)) {
+      const src = m[1];
+      const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
+      use(item);
+      if (!item.audio) issues.push({ level: 'todo', file, line: lineOf(m.index!), message: `sound "${src}" not found yet: add media/${src}.mp3` });
     }
     // the hero line, without any # comment after it
     const hero = text.match(/^hero:\s*(.+)$/m)?.[1]?.replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '');

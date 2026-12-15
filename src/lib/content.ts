@@ -24,6 +24,7 @@ export const FILES = {
 
 export const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'svg'];
 export const VIDEO_EXT = ['mp4', 'webm', 'mov', 'm4v'];
+export const AUDIO_EXT = ['mp3', 'm4a', 'aac', 'ogg', 'wav'];
 export const PROJECT_TYPES: ProjectType[] = ['story', 'gallery', 'plain'];
 
 // ---------- types ----------
@@ -47,6 +48,7 @@ export interface MediaItem {
   name: string; // as written in the spreadsheet
   still?: MediaFile; // image (or GIF/SVG)
   video?: MediaFile;
+  audio?: MediaFile; // a sound file (a song, a theme), played with a small player
   pdf?: MediaFile; // when the picture comes from a PDF (its pages are drawn into media-cache/)
   page?: number; // which page of that PDF
   pdfPending?: boolean; // the PDF is there but hasn't been turned into images yet
@@ -251,6 +253,7 @@ export function resolveMedia(projectId: string, name: string): MediaItem {
     const rel = path.relative(ROOT, abs).split(path.sep).join('/');
     if (IMAGE_EXT.includes(ext) && !item.still) item.still = { abs, rel, ext, ...measure(abs) };
     if (VIDEO_EXT.includes(ext) && !item.video) item.video = { abs, rel, ext };
+    if (AUDIO_EXT.includes(ext) && !item.audio) item.audio = { abs, rel, ext };
     if (ext === 'pdf' && !item.pdf) { item.pdf = { abs, rel, ext }; pdfStem = f.slice(0, -4); }
   }
   if (!item.still && item.pdf) {
