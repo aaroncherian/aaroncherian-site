@@ -58,7 +58,7 @@ const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k
 ---
 <Base title={project.name} description={fm.lede ?? project.blurb}>
   <div class="crumb">
-    <div class="trail"><a href="/">← Back to the sky</a>{fm.kicker && <span>{fm.kicker} · {project.name}</span>}</div>
+    <div class="trail"><a href="/">← Back to everything</a>{fm.kicker && <span>{fm.kicker} · {project.name}</span>}</div>
     <div class="dots" aria-label="Practices">{used.map((pr) => <span><i class={`d ${pr.code.toLowerCase()}`}></i>{pr.name}</span>)}</div>
   </div>
 
@@ -88,12 +88,13 @@ const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k
   <Content components={{ Section, Figure, Figures, More, Pull, Note, Study, Columns, Column }} />
 
   <nav class="nx" aria-label="More projects">
-    <a href="/"><small>Back</small><span>← The sky</span></a>
+    <a href="/"><small>Back</small><span>← Everything</span></a>
     {next && next.id !== project.id && <a href={next.href} class="r"><small>Next project</small><span>{next.name} →</span></a>}
   </nav>
   <script>
     import '../../scripts/inview';
     import '../../scripts/zoom';
     import '../../scripts/audio';
+    import '../../scripts/aperture';
   </script>
 </Base>

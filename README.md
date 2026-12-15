@@ -207,7 +207,7 @@ Figures sit on a white plate, so drawings made on white paper read as drawn (add
 
 ## Look and feel
 
-Colours and fonts are variables at the top of `src/styles/site.css`. The sky's styling is in `src/styles/sky.css`, project pages in `src/styles/story.css`.
+Colours and fonts are variables at the top of `src/styles/site.css` (this branch's theme is the camera obscura: a dark room, lenses, dust in the light). The sky's styling is in `src/styles/sky.css`, project pages in `src/styles/story.css`.
 
 ## Putting it online
 
@@ -227,7 +227,7 @@ Then point `aaroncherian.me` at the host (it's currently on Squarespace, so the 
 | `src/lib/sky/place.ts` | Where project systems sit: desktop placement and relaxation, phone packing |
 | `src/lib/sky/desktop.ts`, `phone.ts` | The layout for every state (overview, grid, constellation, plate). Pure functions, also run at build time for the first paint |
 | `src/scripts/sky.ts` | In the browser: state, clicks, and applying the layout to the page |
-| `src/scripts/zoom.ts`, `inview.ts` | On project and long-form pages: the full-screen zoom viewer, and videos that play while on screen |
+| `src/scripts/zoom.ts`, `inview.ts`, `aperture.ts` | On project and long-form pages: the full-screen zoom viewer, videos that play while on screen, and the iris that opens each picture as it scrolls into view |
 | `src/lib/media.ts` | Media URLs; photos are resized with Astro's image service |
 | `scripts/lib/stills.ts` | Makes images from files the site can't show directly, into `media-cache/`: PDF pages (PNG), and a still and a small loop for each video (using a bundled ffmpeg). Run by `check`, and by `astro.config.mjs` for dev and build |
 | `scripts/media.ts` | Runs the above (and the circle loops) in its own process; `npm run dev` and `npm run build` call it, and `npm run media` runs it by hand |

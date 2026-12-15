@@ -4,14 +4,43 @@
 .body { margin: 20px 0 40px; }
 .stage { position: relative; width: 100%; aspect-ratio: 16 / 10; }
 
-.orb { position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1 / 1; border: 1px solid rgba(200, 169, 107, 0.24); border-radius: 50%; pointer-events: none; transition: opacity 0.4s; }
+/* each project's ring is a graduated disc, like a lens's focus ring or a phenakistoscope wheel. It turns very slowly;
+   the pieces on it stay put, so nothing you want to click moves. */
+.orb { position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1 / 1; border: 1px solid rgba(195, 164, 103, 0.16); border-radius: 50%; pointer-events: none; transition: opacity 0.4s; }
+.orb::before, .orb::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; animation: turn 360s linear infinite; }
+.orb::before {
+  background: repeating-conic-gradient(rgba(195, 164, 103, 0.42) 0 0.3deg, transparent 0.3deg 4deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px), #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px), #000 calc(100% - 1px), transparent 100%);
+}
+.orb::after {
+  background: repeating-conic-gradient(rgba(234, 215, 166, 0.55) 0 0.45deg, transparent 0.45deg 30deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 12px), #000 calc(100% - 11px), #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 12px), #000 calc(100% - 11px), #000 calc(100% - 1px), transparent 100%);
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .orb::before, .orb::after { animation: none; } }
 .ln { position: absolute; height: 0; transform-origin: 0 0; border-top: 1px solid rgba(200, 169, 107, 0.5); pointer-events: none; transition: left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s; }
 
 .pc { position: absolute; transform: translate(-50%, -50%); transition: left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s; text-decoration: none; color: var(--ink-warm); }
 .pc:hover { z-index: 5; }
-.fr { position: relative; background: var(--panel); border: 1px solid var(--frame); border-radius: 50%; padding: 4%; transition: border-radius 0.5s, border-color 0.2s; }
+/* each piece is a lens: a brass bezel with knurled ticks, glass with a highlight and a darkened edge */
+.fr { position: relative; background: radial-gradient(circle closest-side, #1d1a15 70%, #0d0b09 100%); border: 1px solid var(--frame); border-radius: 50%; padding: 6%; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 6px 18px -6px rgba(0, 0, 0, 0.8); transition: border-radius 0.5s, border-color 0.2s, padding 0.5s, filter 0.35s; }
+.fr::before { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: repeating-conic-gradient(rgba(195, 164, 103, 0.5) 0 1.4deg, transparent 1.4deg 12deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 88%, #000 89%, #000 97%, transparent 98%);
+  mask-image: radial-gradient(closest-side, transparent 88%, #000 89%, #000 97%, transparent 98%);
+}
 .pc:hover .fr { border-color: var(--gold-hi); }
 .sl { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slot-ink); text-align: center; background: var(--slot); transition: border-radius 0.5s; }
+.sl::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s;
+  background:
+    radial-gradient(ellipse 36% 24% at 33% 23%, rgba(255, 248, 230, 0.17), transparent 72%),
+    radial-gradient(circle closest-side, transparent 58%, rgba(0, 0, 0, 0.55) 100%);
+}
+/* only while it's a circle: as soon as it opens into its real shape, the glass and bezel step aside */
+.stage[data-shape='c'] .pc:not([data-on='1']) .fr::before,
+.stage[data-shape='c'] .pc:not([data-on='1']) .sl::after { opacity: 1; }
 .sl.v { background: var(--slot-video); }
 .sl video { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 /* framing of the circle, from the focus and zoom columns: which part of the picture shows, and how close.
@@ -40,7 +69,7 @@
 /* a video's small silent loop moves on the sky like a GIF; the full video replaces it when the piece is opened */
 .sl video.lp { display: block; object-fit: cover; background: none; pointer-events: none; }
 .pc[data-on='1'] .sl video.lp { display: none; }
-.dt { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); display: flex; gap: 3px; }
+.dt { position: absolute; left: 50%; bottom: 9%; z-index: 3; transform: translateX(-50%); display: flex; gap: 3px; }
 .cap { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: 170px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-family: var(--serif); font-weight: 500; font-size: 14px; line-height: 1.15; color: var(--ink-soft); background: var(--bg); padding: 3px 6px; transition: opacity 0.4s; pointer-events: none; opacity: 0; }
 .cap b { font-weight: 600; }
 .cap i { font-style: normal; font-family: var(--mono); font-size: 9.5px; line-height: 1.3; color: var(--muted); }
@@ -58,6 +87,26 @@
   .stage[data-mode='const'] .pc:hover .fr { border-radius: 3px; padding: 3%; }
   .stage[data-mode='sky'] .pc:hover .sl,
   .stage[data-mode='const'] .pc:hover .sl { border-radius: 0; aspect-ratio: var(--r) !important; }
+  .stage[data-mode='sky'] .pc:hover .fr::before, .stage[data-mode='const'] .pc:hover .fr::before,
+  .stage[data-mode='sky'] .pc:hover .sl::after, .stage[data-mode='const'] .pc:hover .sl::after { opacity: 0; }
+
+  /* looking through one: the rest of the room goes dark, and the one you're looking through racks into focus */
+  .stage[data-mode='sky']:has(.pc:hover) .pc:not(:hover) .fr,
+  .stage[data-mode='const']:has(.pc:hover) .pc:not(:hover) .fr { filter: brightness(0.42) saturate(0.7); }
+  .stage[data-mode='sky']:has(.pc:hover) .orb { opacity: 0.45 !important; }
+  .stage[data-mode='sky'] .pc:hover .sl > :is(img, video),
+  .stage[data-mode='const'] .pc:hover .sl > :is(img, video) { animation: rack 0.55s cubic-bezier(0.3, 0.6, 0.2, 1); }
+}
+@keyframes rack {
+  0% { filter: blur(4px) brightness(1.15); }
+  55% { filter: blur(0.6px) brightness(1.05); }
+  100% { filter: none; }
+}
+
+/* opening a piece: an iris, eight blades turning as they open (the keyframes are in site.css) */
+.pc[data-on='1'] .fr { animation: iris 0.85s cubic-bezier(0.5, 0, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .pc[data-on='1'] .fr, .pc .sl > :is(img, video) { animation: none !important; }
 }
 
 /* project grid (squares with captions) */

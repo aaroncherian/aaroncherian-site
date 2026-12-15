@@ -47,8 +47,8 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
 <Base>
   <section class="strip" aria-label="A look at everything">
     <div class="sth">
-      <span class="k">A look at everything</span>
-      <span class="ts2">{strip.length} of the {total} pieces. All of them are in the sky below.</span>
+      <span class="k">Look closer</span>
+      <span class="ts2">{strip.length} of the {total} pieces. Look through the rest below.</span>
       <span class="sw">Swipe →</span>
     </div>
     <div class="sr">
@@ -67,7 +67,7 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
   </section>
 
   <div class="bar" id="bar">
-    <span class="hint"><span class="on-desk">Click a piece to see it whole. Click a name to open its project.</span><span class="on-phone">Tap a piece to see it whole. Tap a name to open its project.</span></span>
+    <span class="hint"><span class="on-desk">Hover over a lens to bring it into focus; click to look through it. Click a name to open its project.</span><span class="on-phone">Tap a lens to look through it. Tap a name to open its project.</span></span>
     <div class="ttl" hidden>
       <button type="button" class="back" data-act="back">← Everything</button>
       <span class="tt"></span>
