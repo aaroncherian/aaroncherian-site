@@ -1,0 +1,42 @@
+---
+kicker: Making · Engineering
+lede: "A spectrometer for under $20, made from a 3D-printed box, an old CD and some duct tape."
+hero: spectrometer/spectrometer-incandescent
+heroRatio: "3:4"
+facts:
+  - { label: "Course", value: "Biomedical Imaging, final project" }
+  - { label: "Year", value: "2019" }
+  - { label: "Budget", value: "Under $20" }
+  - { label: "Tools", value: "3D printing · an old CD · duct tape" }
+---
+
+<Section id="challenge" title="The challenge" layout="stack">
+An optical spectrometer splits light into the wavelengths it's made of, and commercial ones can be expensive. For my final project in Biomedical Imaging, the challenge was to build one for under $20. It comes down to four parts:
+
+<Columns cols={4}>
+  <Column title="Light source" src="spectrometer/light-source" alt="A light bulb icon">
+    The light being analyzed. Different sources have different spectra.
+  </Column>
+  <Column title="Slit" src="spectrometer/slit" alt="A slit icon">
+    Controls how much light gets in. Different slit sizes change the spectral resolution.
+  </Column>
+  <Column title="Diffraction grating" src="spectrometer/grating" alt="A diffraction grating icon">
+    The essential part: it splits the light into its wavelengths.
+  </Column>
+  <Column title="Viewing piece" src="spectrometer/viewing-piece" alt="An eye icon">
+    Where you look at the spectrum, shielded so ambient light doesn't wash it out.
+  </Column>
+</Columns>
+</Section>
+
+<Section id="build" pieces="spectrometer-parts" title="The build" zoom>
+I 3D-printed most of it, so I could design every part to fit.
+
+The diffraction grating is an old CD with its label and foil stripped off, held at exactly 45° in the base, which also has a slot for the slit and a window to look through. The slit is its own small piece that slots in and out, so I could quickly print and test different sizes. A cover holds the slit in place and keeps stray light out, and duct tape holds the rest.
+</Section>
+
+<Section id="results" pieces="spectrometer" title="What it saw" layout="essay">
+I pointed it at three light sources: an incandescent bulb (at the top of the page), a violet LED, and a color-changing bulb.
+
+<Figure src="spectrometer/violet-led" caption="The spectrum of a violet LED." ratio="5:3" />
+</Section>

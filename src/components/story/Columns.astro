@@ -1,8 +1,8 @@
 ---
 // <Columns> <Column title="Detection" src="part/sensor">…words…</Column> … </Columns>
 // A row of columns, each with a title, a picture on a white panel and a few words under it
-// (three across on a wide screen, one under another on a phone). Put it in a Section with layout="stack" so it gets the full width.
+// (three across on a wide screen, one under another on a phone; a row of four or more goes two across on a phone). Put it in a Section with layout="stack" so it gets the full width.
 interface Props { cols?: number }
 const { cols = 3 } = Astro.props;
 ---
-<div class="cols" style={`--cols:${cols}`}><slot /></div>
+<div class={cols >= 4 ? 'cols many' : 'cols'} style={`--cols:${cols}`}><slot /></div>

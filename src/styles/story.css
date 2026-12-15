@@ -90,6 +90,9 @@
   .txt, .sec p { font-size: 19px; }
   .ess p { font-size: 20px; }
   .cols { grid-template-columns: 1fr; gap: 40px; }
+  .cols.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  .cols.many .col h3 { font-size: 21px; }
+  .sec .cols.many .col-t p { font-size: 16px; }
 }
 @media (max-width: 460px) {
   .lay-row .set { grid-template-columns: 1fr; }

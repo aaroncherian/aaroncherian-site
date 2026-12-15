@@ -1,0 +1,23 @@
+---
+kicker: Teaching · Engineering
+lede: "A servo you move by flexing your bicep, built by the middle and high schoolers in a course I taught."
+hero: emg-servos/flex
+heroRatio: "9:20"
+facts:
+  - { label: "Course", value: "Biomedical Engineering and Device Design (I taught it)" }
+  - { label: "Year", value: "2019" }
+  - { label: "Students", value: "Late middle school and early high school" }
+  - { label: "Tools", value: "Myoware EMG sensors · Arduino · servo motors" }
+---
+
+<Section id="course" pieces="emg-servo-vid" title="The course" layout="essay">
+In 2019 I taught a two-week course called Biomedical Engineering and Device Design to late middle schoolers and early high schoolers. Their project was to put Myoware EMG sensors on their biceps and use the signal to move a servo motor through an Arduino.
+
+It's a simple enough project if you already know circuits, Arduino and code, but my students were still learning all three. With some pain and struggle, they got there.
+</Section>
+
+<Section id="how" pieces="emg-workflow" title="How it works" zoom>
+When the bicep flexes, the electrodes on it pick up the muscle's electrical activity. The Arduino reads that as an analog input and maps it to an angle between 0 and about 180°, which it sends to the servo.
+
+The students tried different values in their code to find the smoothest response. The project was inspired by William Lee's write-up on Medium.
+</Section>
