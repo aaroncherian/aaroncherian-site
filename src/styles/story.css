@@ -19,14 +19,20 @@
 .hm { flex: 1.4 1 480px; min-width: 0; }
 
 .frm { margin: 0; }
-.frm .fr { border: 1px solid var(--frame); background: var(--panel); padding: 10px; }
+/* every picture and video is mounted on a card and taped in at the top. Pictures stay straight, so the small print
+   in figures stays sharp; the tape sits on the card's edge, never over the picture. */
+.frm .fr { position: relative; background: var(--panel); padding: 10px; box-shadow: var(--mount-shadow); }
+.frm .fr::before, .frm .fr::after, .col-p::before, .col-p::after { content: ''; position: absolute; top: -11px; z-index: 2; width: clamp(46px, 16%, 92px); height: 22px; background: var(--tape); clip-path: var(--tape-tear); pointer-events: none; }
+.frm .fr::before, .col-p::before { left: 7%; transform: rotate(-4deg); }
+.frm .fr::after, .col-p::after { right: 7%; transform: rotate(3.5deg); }
 .frm .sl { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; width: 100%; padding: 0; text-align: center; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slot-ink); background: var(--slot); }
-.frm .sl.v { background: var(--slot-video); }
+.frm .sl.v { background: #000; }
 .frm .sl img, .frm .sl video { width: 100%; height: 100%; object-fit: cover; }
 .frm .sl video { object-fit: contain; background: #000; }
 
-.lb { display: flex; flex-direction: column; gap: 4px; margin-top: -1px; padding: 10px 12px 12px; border: 1px solid var(--frame); border-top: 1px dashed rgba(168, 140, 85, 0.45); background: var(--panel); }
-.lb b { font-family: var(--serif); font-weight: 600; font-size: 17px; line-height: 1.2; color: var(--ink-soft); text-transform: capitalize; }
+/* the label under a picture, written on the page beneath it */
+.lb { display: flex; flex-direction: column; gap: 3px; padding: 12px 2px 0; }
+.lb b { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 18px; line-height: 1.2; color: var(--ink-soft); text-transform: capitalize; }
 .lb i { font-style: normal; font-size: 11px; line-height: 1.5; letter-spacing: 0.04em; color: var(--muted); }
 
 .toc { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -37,7 +43,7 @@
 .sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin-bottom: 32px; }
 .sh h2 { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(32px, 8vw, 46px); line-height: 1.05; color: var(--ink-hi); }
 .meta { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.warn { color: #e0866b; font-size: 13px; }
+.warn { color: #b0402c; font-size: 13px; }
 .row { display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: flex-start; }
 .flip .row { flex-direction: row-reverse; }
 .main { flex: 999 1 560px; min-width: 0; }
@@ -52,9 +58,10 @@
 .ess p { font-size: 23px; line-height: 1.55; }
 .aside { flex: 1 1 300px; max-width: 440px; min-width: 0; margin-left: auto; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--gold-hi); }
-.pull { margin: 0; padding: 4px 0 4px 24px; border-left: 1px solid var(--frame); font-family: var(--serif); font-style: italic; font-size: 28px; line-height: 1.35; color: var(--gold-hi); }
+.pull { margin: 0; padding: 4px 0 4px 24px; border-left: 2px solid var(--margin); font-family: var(--serif); font-style: italic; font-size: 28px; line-height: 1.35; color: var(--gold-hi); }
 .pull.big { margin: 0 0 clamp(28px, 5vw, 48px); padding: 6px 0 6px clamp(20px, 3vw, 36px); font-size: clamp(22px, 1.9vw, 28px); line-height: 1.35; text-wrap: pretty; }
-.note { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid var(--line); background: var(--panel-2); }
+/* an aside is an index card tucked into the page */
+.note { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid rgba(44, 39, 33, 0.14); border-top: 2px solid var(--margin); background: var(--panel); box-shadow: var(--mount-shadow); }
 .note div, .note p { font-family: var(--serif); font-size: 18px; line-height: 1.45; color: var(--ink-soft); }
 .sec .fig { margin: 0; }
 
@@ -72,12 +79,13 @@
 .cols { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); align-items: start; }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .col h3 { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.1; color: var(--ink-hi); }
-.col-p { display: flex; align-items: center; justify-content: center; border: 1px solid var(--frame); background: #fff; padding: clamp(10px, 1.5vw, 18px); overflow: hidden; }
-.col-p.dark { background: var(--panel); padding: 10px; }
+.col-p { position: relative; display: flex; align-items: center; justify-content: center; background: var(--panel); padding: clamp(10px, 1.5vw, 18px); box-shadow: var(--mount-shadow); }
+.col-p.dark { padding: 10px; }
+.col-p img { overflow: hidden; }
 .col-p img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
 .col-p .ph { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8a8f99; }
 .col-t { display: flex; flex-direction: column; gap: 12px; }
-.col-a { display: block; width: 100%; height: 40px; color-scheme: dark; }
+.col-a { display: block; width: 100%; height: 40px; color-scheme: light; }
 .col-a.ph { height: auto; margin: 0; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .sec .col-t p { font-size: 19px; line-height: 1.5; }
 

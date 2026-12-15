@@ -32,11 +32,15 @@
 /* figures */
 .wplate { margin-top: 2.2em; margin-bottom: 2.4em; }
 .wplate.narrow { max-width: 460px; }
-.wplate .paper { border: 1px solid var(--frame); background: #fff; padding: clamp(8px, 2vw, 22px); }
-.wplate.dark .paper { background: var(--panel); padding: 10px; }
+/* figures are mounted and taped in like everything else; a dark photo gets the same white card */
+.wplate .paper { position: relative; background: #fff; padding: clamp(8px, 2vw, 22px); box-shadow: var(--mount-shadow); }
+.wplate.dark .paper { padding: 10px; }
+.wplate .paper::before, .wplate .paper::after { content: ''; position: absolute; top: -11px; z-index: 2; width: clamp(46px, 13%, 96px); height: 22px; background: var(--tape); clip-path: var(--tape-tear); pointer-events: none; }
+.wplate .paper::before { left: 6%; transform: rotate(-3.5deg); }
+.wplate .paper::after { right: 6%; transform: rotate(4deg); }
 .wplate img, .wplate video { display: block; width: 100%; height: auto; }
 .wplate video { background: #000; }
-.wplate .ph { display: flex; align-items: center; justify-content: center; width: 100%; font-size: 10px; letter-spacing: 0.1em; color: #7d879b; background: #eef0f4; }
+.wplate .ph { display: flex; align-items: center; justify-content: center; width: 100%; font-size: 10px; letter-spacing: 0.1em; color: var(--slot-ink); background: var(--slot); }
 .wplate figcaption { display: flex; gap: 16px; margin-top: 12px; font-size: 12px; line-height: 1.7; color: var(--muted); }
 .wplate figcaption .k { flex: none; padding-top: 2px; }
 .wplate.wide figcaption { max-width: 820px; }

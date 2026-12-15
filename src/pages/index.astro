@@ -48,7 +48,7 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
   <section class="strip" aria-label="A look at everything">
     <div class="sth">
       <span class="k">A look at everything</span>
-      <span class="ts2">{strip.length} of the {total} pieces. All of them are in the sky below.</span>
+      <span class="ts2">{strip.length} of the {total} pieces. All of them are mapped below.</span>
       <span class="sw">Swipe →</span>
     </div>
     <div class="sr">
@@ -163,6 +163,13 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
   </div>
 
   <script type="application/json" id="sky-data" set:html={json}></script>
+  <!-- makes the map's rings and lines look drawn by hand -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="pencil" x="-4%" y="-4%" width="108%" height="108%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
 </Base>
 
 <style>

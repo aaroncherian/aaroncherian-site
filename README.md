@@ -207,7 +207,7 @@ Figures sit on a white plate, so drawings made on white paper read as drawn (add
 
 ## Look and feel
 
-Colours and fonts are variables at the top of `src/styles/site.css`. The sky's styling is in `src/styles/sky.css`, project pages in `src/styles/story.css`.
+Colours and fonts are variables at the top of `src/styles/site.css` (this branch's theme is the notebook: graph paper, ink, and every picture mounted on a card and taped in). The tape and card shadow are variables there too (`--tape`, `--tape-tear`, `--mount-shadow`); the hand-drawn wobble on the map's rings is the `#pencil` filter at the bottom of `src/pages/index.astro`. The sky's styling is in `src/styles/sky.css`, project pages in `src/styles/story.css`.
 
 ## Putting it online
 
