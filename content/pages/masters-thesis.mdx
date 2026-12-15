@@ -1,0 +1,47 @@
+---
+kicker: Research · Science
+lede: "An imaging system to tell brain activity apart from the blood flow that muddies it, as a step toward a light-based retinal implant."
+hero: imaging-cortex
+facts:
+  - { label: "Thesis", value: "Development and optimization of an intrinsic optical signal imaging system for hemodynamic correction of fluorescent signals" }
+  - { label: "Degree", value: "M.S. in Biomedical Engineering, Brown University" }
+  - { label: "Year", value: "2020" }
+  - { label: "Lab", value: "Lee Lab, advised by Dr. Jonghwan Lee" }
+  - { label: "Tools", value: "Piezo electronics · LED imaging · LabVIEW · MATLAB · 3D printing" }
+---
+
+<Section id="idea" title="The idea">
+My master's thesis was part of a bigger project in the Lee Lab at Brown: a retinal prosthetic that uses pulses of near-infrared light, instead of implanted electrodes, to bring back some sight for people with age-related macular degeneration. Showing that it works means seeing the visual cortex respond, and the plan was to watch it with widefield calcium imaging, where neurons carrying a fluorescent indicator, GCaMP, light up as they fire.
+
+The catch is blood. When the brain is active, blood rushes in, and hemoglobin absorbs the fluorescent light, so the signal dips just as activity rises. My thesis was about measuring that blood flow so it could be corrected for.
+
+The plan had four parts: a whisker stimulator to make the brain respond on cue, an intrinsic optical signal (IOS) imaging system to measure the blood, analysis to turn its images into amounts of oxygenated and deoxygenated hemoglobin, and finally putting it all together with a fluorescence microscope. COVID shut down animal experiments partway through, so I never got to that last step, and I put that time into improving the analysis instead.
+
+<Figure src="masters-thesis/objectives" caption="The four objectives of the thesis." zoom />
+</Section>
+
+<Section id="stimulator" title="A $250 whisker stimulator">
+To test the imaging, I needed a reliable way to make the brain respond. Deflecting a mouse's whisker is a well-established one, since each whisker maps to its own patch of the somatosensory cortex. Piezoelectric stimulators do it precisely, but their parts can easily run past $1,000.
+
+I built one for about $250: a low-cost piezoelectric bender, a small piezo driver, and a DAQ controlled from LabVIEW, all in a 3D-printed rig. One part holds the circuit and keeps the high-voltage driver covered, one holds the bender, and a heavier base keeps everything still while the bender moves. A thread through a glass capillary on the bender loops around the whisker.
+
+<Figure src="masters-thesis/whisker-stimulator" caption="The stimulator and its three 3D-printed parts." zoom />
+</Section>
+
+<Section id="imaging" title="Imaging the blood">
+The IOS system is a camera with a ring of LEDs around it, held by a 3D-printed mount, cycling between blue (470 nm), green (530 nm) and red (625 nm) light. Oxygenated and deoxygenated hemoglobin absorb each color differently, so from how much of each color the cortex reflects, you can work out how much of each is there, pixel by pixel, with a modified Beer's law in MATLAB.
+
+<Figure src="masters-thesis/cortex-wavelengths" caption="The cortex of a resting mouse, raw and under 470, 530 and 625 nm light: the first test of the system." zoom />
+
+COVID restrictions stopped me from imaging a stimulated animal with it, so I developed the analysis on data the lab had already collected with an air-puff whisker stimulus. The maps show oxygenated blood rushing into the arteries after the stimulus.
+
+<Figure src="masters-thesis/oxygenated-blood-maps" caption="Changes in oxygenated hemoglobin from 2 seconds before a whisker stimulus to 14 seconds after it, peaking around 10 seconds." zoom />
+</Section>
+
+<Section id="three-colors" title="A third color">
+The standard analysis uses two colors, blue and green. Oxygenated blood dominates both, and some of it leaks into the estimate of deoxygenated blood, which showed up even in the arteries. So I added the red light, which is more sensitive to deoxygenated hemoglobin, and solved for both with a least-squares fit across all three colors.
+
+With the third color, the changes in deoxygenated blood came out smaller and stayed mostly in the veins, where you'd expect them. Red light picks up some oxygenated blood too, but overall the three-color results came closer to what you'd expect to see.
+
+<Figure src="masters-thesis/two-vs-three-wavelengths" caption="Changes in deoxygenated hemoglobin at the start of the stimulus, its end, and the oxygenation peak: with two colors (top) and three (bottom)." zoom />
+</Section>
