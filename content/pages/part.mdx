@@ -21,16 +21,16 @@ Restraining a patient, whether physically or with drugs, can do real physical an
 That takes two things: a sensor that can pick out those objects, and a restraint that the sensor can switch on.
 </Section>
 
-<Section id="how" title="How it works">
-**Detecting.** An inductive proximity sensor, essentially a metal detector, sits at the wrist. Anything the patient shouldn't touch gets a metal tag or is simply wrapped in aluminum foil, and when the sensor picks it up, the restraints switch on.
-
-<Figure src="part/sensor" caption="A metal detector at the wrist picks up the tagged object." />
-
-**Locking the elbow.** A solenoid on the upper brace pushes a tooth into the gear-shaped end of the lower brace, and the elbow locks in place.
-
-<Figure src="part/elbow-lock" caption="The solenoid drives a tooth into the gear, and the elbow can't turn." />
-
-**Stopping the grab.** Then an air pump inflates a pouch in the palm of the glove, so the hand can't close around anything.
-
-<Figure src="part/glove" caption="A pump inflates a pouch in the palm of the glove." />
+<Section id="how" title="How it works" layout="stack">
+<Columns>
+  <Column title="Detection" src="part/sensor" alt="An inductive proximity sensor picking up a metal tag">
+    An inductive proximity sensor, essentially a metal detector, sits at the wrist. Anything the patient shouldn't touch gets a metal tag or is simply wrapped in aluminum foil, and when the sensor picks it up, the restraints switch on.
+  </Column>
+  <Column title="Arm restraint" src="part/elbow-lock" alt="A solenoid pushing a tooth into the gear at the elbow">
+    The elbow locks right away: a solenoid on the upper brace pushes a tooth into the gear-shaped end of the lower brace, so the arm can't bend or straighten.
+  </Column>
+  <Column title="Hand restraint" src="part/glove" alt="An air pump inflating a pouch in the palm of a glove">
+    An air pump inflates a pouch in the palm of the glove, so the hand can't close around anything.
+  </Column>
+</Columns>
 </Section>

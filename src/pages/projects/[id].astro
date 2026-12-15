@@ -12,6 +12,8 @@ import More from '../../components/story/More.astro';
 import Pull from '../../components/story/Pull.astro';
 import Note from '../../components/story/Note.astro';
 import Study from '../../components/story/Study.astro';
+import Columns from '../../components/story/Columns.astro';
+import Column from '../../components/story/Column.astro';
 import Frame from '../../components/story/Frame.astro';
 
 export async function getStaticPaths() {
@@ -44,6 +46,9 @@ for (const m of (entry.body ?? '').matchAll(/<Section\b([^>]*)>/g)) {
 const heroPiece = fm.hero ? content.piece[fm.hero] : undefined;
 const heroItem = heroPiece ? heroPiece.media[0] : fm.hero ? resolveMedia(project.id, fm.hero) : undefined;
 const heroRatio = heroPiece?.ratio ?? parseRatio(fm.heroRatio ?? '') ?? 16 / 10;
+// the header picture is at most about 500px tall (less on a short screen), so a tall one comes out narrower instead of towering
+const heroShape = heroItem?.still?.width && heroItem?.still?.height ? heroItem.still.width / heroItem.still.height : heroRatio;
+const heroCap = `max-width:calc(min(500px, 62vh) * ${heroShape.toFixed(4)} + 22px)`;
 
 // previous / next among the projects that have pages
 const story = content.projects.filter((p) => p.href);
@@ -69,7 +74,7 @@ const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k
       )}
       {fm.links.length > 0 && <div class="links">{fm.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}</div>}
     </div>
-    <div class="hm">
+    <div class="hm" style={heroCap}>
       <Frame item={heroItem} ratio={heroRatio} alt={heroPiece?.alt ?? project.name} placeholder={fm.hero ? `Hero: ${fm.hero}` : 'Hero image'} big play />
     </div>
   </section>
@@ -80,7 +85,7 @@ const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k
     </nav>
   )}
 
-  <Content components={{ Section, Figure, Figures, More, Pull, Note, Study }} />
+  <Content components={{ Section, Figure, Figures, More, Pull, Note, Study, Columns, Column }} />
 
   <nav class="nx" aria-label="More projects">
     <a href="/"><small>Back</small><span>← The sky</span></a>

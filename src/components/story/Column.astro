@@ -1,0 +1,34 @@
+---
+// One column of a <Columns> row: a title, a picture and a few words.
+//   src    a path inside media/ (the extension can be left off)
+//   panel  the shape of the picture's panel, the same for every column so the row lines up (default 3:2).
+//          The picture sits in the middle of it and is never shown larger than its own size.
+//   dark   a dark panel instead of white (for photos, or drawings on a dark background)
+import { parseRatio, resolveMedia } from '../../lib/content';
+import { img } from '../../lib/media';
+
+interface Props {
+  title?: string;
+  src?: string;
+  alt?: string;
+  panel?: string;
+  dark?: boolean;
+}
+const { title, src, alt, panel = '3:2', dark } = Astro.props;
+const item = src ? resolveMedia('', src.includes('/') ? src : `misc/${src}`) : undefined;
+const pic = await img(item?.still, 900, 900);
+const r = parseRatio(panel) ?? 3 / 2;
+---
+<div class="col">
+  {title && <h3>{title}</h3>}
+  {src && (
+    <div class={dark ? 'col-p dark' : 'col-p'} style={`aspect-ratio:${r.toFixed(4)}`}>
+      {pic ? (
+        <img src={pic.src} width={pic.width} height={pic.height} alt={alt ?? title ?? ''} loading="lazy" decoding="async" />
+      ) : (
+        <span class="ph">{src}</span>
+      )}
+    </div>
+  )}
+  <div class="col-t"><slot /></div>
+</div>
