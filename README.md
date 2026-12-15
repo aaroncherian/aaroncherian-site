@@ -154,14 +154,14 @@ A section with no piece and a big opening quote.
 <Section id="idea" title="The idea" kicker="01">
 A section with no piece: words and figures only.
 <Figures cols={2}>
-  <Figure src="orpheus/deployment" caption="Fig. 2a — Deploy" ratio="1:1" />
-  <Figure src="orpheus/alignment" caption="Fig. 2b — Align" ratio="1:1" />
+  <Figure src="orpheus/workflow" caption="Laying out the frame." zoom group="build" />
+  <Figure src="orpheus/build-real-1" caption="The finished frame." zoom group="build" />
 </Figures>
 <Note label="Why a flashlight?">A boxed aside.</Note>
 </Section>
 ```
 
-`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `stack` (a `<Study>` row per piece; videos there play silently while on screen), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left, and `zoom` to let its pictures open full screen when clicked: click the picture to zoom in on a spot, click again to zoom out, click outside it to close (for posters and other dense graphics: `<Section id="guide" pieces="skelly-guide" layout="essay" zoom>`). `<Figure>` is for pictures that belong on the page but aren't pieces in the sky.
+`layout` can be `side` (picture + words), `set` (every image of a set), `row` (several pieces), `stack` (a `<Study>` row per piece; videos there play silently while on screen), `essay` or `text`; it's picked for you if you leave it out. Add `flip` to put the words on the left, and `zoom` to let its pictures open full screen when clicked: click the picture to zoom in on a spot, click again to zoom out, click outside it to close (for posters and other dense graphics: `<Section id="guide" pieces="skelly-guide" layout="essay" zoom>`). `<Figure>` is for pictures that belong on the page but aren't pieces in the sky; give it `zoom` to open full screen when clicked, and the same `group` to step through several as a gallery.
 
 ## Long-form pages (explainers and essays)
 

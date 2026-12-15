@@ -1,7 +1,9 @@
 ---
-// <Figure src="orpheus/deployment" caption="Fig. 2a — Deploy" ratio="4:3" />
+// <Figure src="orpheus/workflow" caption="A few photos from the build." ratio="4:3" zoom group="build" />
 // For pictures that belong on a project page but aren't pieces in the sky.
 // src is a path inside media/ (the extension can be left off). ratio is only used for the placeholder.
+//   zoom   the picture opens full screen when clicked, to zoom into
+//   group  zoomable figures with the same group open as a gallery you can step through
 import { parseRatio, resolveMedia } from '../../lib/content';
 import Frame from './Frame.astro';
 
@@ -11,11 +13,13 @@ interface Props {
   alt?: string;
   ratio?: string;
   wide?: boolean;
+  zoom?: boolean;
+  group?: string;
 }
-const { src, caption, alt, ratio = '4:3', wide } = Astro.props;
+const { src, caption, alt, ratio = '4:3', wide, zoom, group } = Astro.props;
 const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
 const r = parseRatio(ratio) ?? 4 / 3;
 ---
 <div class={wide ? 'fig wide' : 'fig'}>
-  <Frame item={item} ratio={r} alt={alt ?? caption ?? src} placeholder={src} sub={caption} />
+  <Frame item={item} ratio={r} alt={alt ?? caption ?? src} placeholder={src} sub={caption} zoom={zoom} group={group} />
 </div>
