@@ -7,7 +7,8 @@ skelly-guide,Skelly's Guide to FreeMoCap,freemocap,"science, art",explainers,pos
 business-cards,Business cards,freemocap,art,design-graphics,card,card-1|card-2|card-3|card-4|card-5|card-6|card-back,,,cards,Six cards and the back they share,3,,,,,,62.3 50,
 kinect-essay,Six days,freemocap,"science, art",explainers,essay,kinect-essay,4x3,,why,,,/writing/kinect/,,,"The preface to my dissertation: six days, a $3,000 bounty, and what the Kinect did for motion capture.",yes,,
 calibration,Calibration,freemocap,science,,video,calibration-example,16x9,,pixel,,,,,,A calibration recording: the board moves through the space while each camera finds its place. Figure 6 of the explainer.,,86.6 50,3
-spectrometer,Spectrometer,spectrometer,"science, engineering",engineering-projects,gif,spectrometer_gif,4x3,,,,,,,,,1.5,,
+spectrometer,Spectrometer,spectrometer,"science, engineering",engineering-projects,gif,spectrometer_gif,4x3,,,,,,2019,,"The spectrum of a color-changing light bulb, seen through the spectrometer I built for my Biomedical Imaging final project. The challenge was to make one for under $20.",1.5,,
+spectrometer-parts,Spectrometer parts,spectrometer,"engineering, art","design-graphics, engineering-projects",illustration,parts,,,,,,,2019,,"Most of it is 3D-printed: a base that holds an old CD at 45° as the diffraction grating, a swappable slit so I could try different sizes, a cover to keep stray light out, and duct tape.",,50 12,2
 ,,,,,,,,,,,,,,,,,,
 3dprinting-livestream,3D-print livestream holder,livestream,engineering,engineering-projects,gif,3dprinting-livestream,4x3,,,,,,,,,,,
 part,PART,part,engineering,engineering-projects,gif,part-gif,9x16,,demo,,,,2018,,"The demo: my teammate reaches for a foil-wrapped tube, the elbow locks, and then the glove inflates.",,,
@@ -43,4 +44,5 @@ avatar,Avatar,woodwork,"engineering, art",,photo,avatar,4x5,,,,,,,,,,,
 imaging-cortex,Imaging the cortex,masters-thesis,"science, engineering",,illustration,imaging-cortex,4x3,,,,,,,,,,,
 imaging-rig,Imaging rig,masters-thesis,"science, engineering",,photo,imaging-rig,4x3,,,,,,,,,,,
 heroic,HEROIC,heroic,art,design-graphics,illustration,heroic,3x4,,,,,,,,,,,
-emg-servo-vid,Muscle-controlled servo,emg-servos,engineering,,gif,emg-servo-vid,3x5,,,,,,,,,,,
+emg-servo-vid,Muscle-controlled servo,emg-servos,engineering,,gif,emg-servo-vid,3x5,,,,,,2019,,"From a two-week course I taught to middle and high schoolers: an EMG sensor on the bicep, read by an Arduino, turns a servo as the muscle flexes.",,,
+emg-workflow,Flex to rotate,emg-servos,"engineering, art",design-graphics,illustration,workflow,,,,,,,2019,,"The signal chain: a flex makes an EMG signal, the Arduino turns it into an angle between 0 and 180°, and the servo rotates to match.",,12 50,1

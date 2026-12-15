@@ -1,13 +1,13 @@
 id,name,label,type,years,blurb,sky_x,sky_y
-freemocap,FreeMoCap,FreeMoCap,story,,"Free, open-source markerless motion capture from a few synchronized webcams.",40.9,23.8
-part,PART,PART,story,2018,An arm restraint for ICU patients that leaves them free to move until they reach for something they shouldn't.,57.2,36.5
-photography,Photography,Photography,gallery,,,77.6,21.3
+freemocap,FreeMoCap,FreeMoCap,story,,"Free, open-source markerless motion capture from a few synchronized webcams.",36.3,19.5
+part,PART,PART,story,2018,An arm restraint for ICU patients that leaves them free to move until they reach for something they shouldn't.,53.4,29.9
+photography,Photography,Photography,gallery,,,82.0,21.3
 livestream,3D-print livestream holder,Livestreaming a 3D print,plain,,,13.8,24
-orpheus,Orpheus,Orpheus,story,2019,"A low-cost, modular laboratory for the lunar surface, with a lid that doubles as its satellite dish.",34,59.7
-maps,Maps,Maps,gallery,,,60.7,75.2
+orpheus,Orpheus,Orpheus,story,2019,"A low-cost, modular laboratory for the lunar surface, with a lid that doubles as its satellite dish.",34.7,59.2
+maps,Maps,Maps,gallery,,,52.9,84.0
 cmc-unity,CMC Unity,CMC Unity,plain,,,31,83.4
-woodwork,Woodwork,Woodwork,gallery,,,13.9,73.6
-masters-thesis,Master's thesis,Master's|thesis,plain,,,86.2,58.6
-heroic,HEROIC,HEROIC,plain,,,92,83.2
-emg-servos,Servo controlled by your muscles,EMG,plain,,,0,50
-spectrometer,Spectrometer,A homemade spectrometer,plain,,,100,25
+woodwork,Woodwork,Woodwork,gallery,,,13.2,74.1
+masters-thesis,Master's thesis,Master's|thesis,plain,,,89.3,59.5
+heroic,HEROIC,HEROIC,plain,,,93.1,83.5
+emg-servos,Servo controlled by your muscles,EMG,plain,2019,,76.9,85.6
+spectrometer,Spectrometer,A homemade|spectrometer,plain,2019,,66.3,54.6

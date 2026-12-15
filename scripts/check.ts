@@ -51,7 +51,7 @@ if (fs.existsSync(PAGES_DIR)) {
     for (const m of text.matchAll(/<Study\b[^>]*\bpiece\s*=\s*"([^"]+)"/g)) {
       if (!content.piece[m[1]]) issues.push({ level: 'error', file, line: lineOf(m.index!), message: `<Study piece="${m[1]}">: no piece with that id in pieces.csv.` });
     }
-    for (const m of text.matchAll(/<Figure\b[^>]*\bsrc\s*=\s*"([^"]+)"/g)) {
+    for (const m of text.matchAll(/<(?:Figure|Column)\b[^>]*\bsrc\s*=\s*"([^"]+)"/g)) {
       const src = m[1];
       const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
       use(item);
