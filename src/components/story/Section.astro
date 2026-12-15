@@ -43,6 +43,9 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
 // in a set, every image gets the same area as the set's typical (median) shape, so one tall image among wide ones comes out narrower
 const shapes = (one?.media ?? []).map((m) => (m.still?.width && m.still?.height ? m.still.width / m.still.height : 0)).filter(Boolean).sort((a, b) => a - b);
 const cell = shapes.length ? shapes[Math.floor((shapes.length - 1) / 2)] : one?.ratio;
+// the picture beside an essay is never shown larger than its own size (plus the frame), so a small one stays sharp
+const own = one?.media[0]?.still?.width;
+const asideCap = own ? `max-width:min(440px, ${own + 22}px)` : undefined;
 ---
 <section id={id} class={`sec lay-${layout}${flip ? ' flip' : ''}`} aria-labelledby={`${id}-h`}>
   <div class="sh">
@@ -94,7 +97,7 @@ const cell = shapes.length ? shapes[Math.floor((shapes.length - 1) / 2)] : one?.
   {layout === 'essay' && one && (
     <div class="row">
       <div class="ess"><slot /></div>
-      <div class="aside"><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} zoom={zoom} /></div>
+      <div class="aside" style={asideCap}><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} zoom={zoom} /></div>
     </div>
   )}
 </section>

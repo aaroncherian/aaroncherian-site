@@ -19,7 +19,10 @@ interface Props {
 const { src, caption, alt, ratio = '4:3', wide, zoom, group } = Astro.props;
 const item = resolveMedia('', src.includes('/') ? src : `misc/${src}`);
 const r = parseRatio(ratio) ?? 4 / 3;
+// a small picture is never shown larger than its own size (plus the frame's padding and border), so it stays sharp
+const own = item.still?.width;
+const cap = own ? `max-width:${own + 22}px` : undefined;
 ---
-<div class={wide ? 'fig wide' : 'fig'}>
+<div class={wide ? 'fig wide' : 'fig'} style={cap}>
   <Frame item={item} ratio={r} alt={alt ?? caption ?? src} placeholder={src} sub={caption} zoom={zoom} group={group} />
 </div>

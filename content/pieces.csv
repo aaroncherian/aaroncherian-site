@@ -10,7 +10,7 @@ calibration,Calibration,freemocap,science,,video,calibration-example,16x9,,pixel
 spectrometer,Spectrometer,spectrometer,"science, engineering",engineering-projects,gif,spectrometer_gif,4x3,,,,,,,,,1.5,,
 ,,,,,,,,,,,,,,,,,,
 3dprinting-livestream,3D-print livestream holder,livestream,engineering,engineering-projects,gif,3dprinting-livestream,4x3,,,,,,,,,,,
-part,PART,part,engineering,engineering-projects,gif,part-gif,16x9,,,,,,,,,,,
+part,PART,part,engineering,engineering-projects,gif,part-gif,9x16,,demo,,,,2018,,"The demo: my teammate reaches for a foil-wrapped tube, the elbow locks, and then the glove inflates.",,,
 mums-providence,"Mums, downtown Providence",photography,art,,photo,superman_building,3x4,1,,,,,,,,,,
 guitar-soundhole,Guitar soundhole,photography,art,,photo,guitar_photo,3x4,,,,,,,,,,,
 maple-leaves,Maple leaves on gravel,photography,art,,photo,fall_leaves,4x3,,,,,,,,,,,

@@ -1,0 +1,36 @@
+---
+kicker: Making · Engineering
+lede: "My senior capstone: an arm restraint for ICU patients that leaves them free to move until they reach for something they shouldn't."
+hero: part/part-photos
+heroRatio: "3:4"
+facts:
+  - { label: "Course", value: "Senior capstone design, University of Maryland" }
+  - { label: "Year", value: "2018" }
+  - { label: "Tools", value: "CAD · circuit design · 3D printing · code" }
+---
+
+<Section id="demo" pieces="part" title="The demo" layout="essay">
+PART, short for Proximity-Activated Restraint Technology, is an arm restraint for ICU patients that only restrains when it has to. It was my senior capstone project at the University of Maryland.
+
+In the demo, my teammate reaches for a tube wrapped in foil, standing in for a breathing tube. The elbow locks first, and then the glove inflates so the hand can't grab it.
+</Section>
+
+<Section id="idea" title="The idea">
+Restraining a patient, whether physically or with drugs, can do real physical and psychological harm. We wanted a restraint that only steps in when it needs to: the patient moves freely until their hand gets close to something they shouldn't touch, like a feeding or breathing tube.
+
+That takes two things: a sensor that can pick out those objects, and a restraint that the sensor can switch on.
+</Section>
+
+<Section id="how" title="How it works">
+**Detecting.** An inductive proximity sensor, essentially a metal detector, sits at the wrist. Anything the patient shouldn't touch gets a metal tag or is simply wrapped in aluminum foil, and when the sensor picks it up, the restraints switch on.
+
+<Figure src="part/sensor" caption="A metal detector at the wrist picks up the tagged object." />
+
+**Locking the elbow.** A solenoid on the upper brace pushes a tooth into the gear-shaped end of the lower brace, and the elbow locks in place.
+
+<Figure src="part/elbow-lock" caption="The solenoid drives a tooth into the gear, and the elbow can't turn." />
+
+**Stopping the grab.** Then an air pump inflates a pouch in the palm of the glove, so the hand can't close around anything.
+
+<Figure src="part/glove" caption="A pump inflates a pouch in the palm of the glove." />
+</Section>
