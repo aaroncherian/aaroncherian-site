@@ -2,7 +2,7 @@ id,name,label,type,years,blurb,sky_x,sky_y
 freemocap,FreeMoCap,FreeMoCap,story,,"Free, open-source markerless motion capture from a few synchronized webcams.",36.3,19.5
 part,PART,PART,story,2018,An arm restraint for ICU patients that leaves them free to move until they reach for something they shouldn't.,53.4,29.9
 photography,Photography,Photography,gallery,,,82.0,21.3
-livestream,3D-print livestream holder,Livestreaming a 3D print,plain,,,13.8,24
+livestream,3D-print livestream holder,Livestreaming a 3D print,story,2019–2020,"A camera mount that rides on a 3D printer's bed, so people can watch their prints over a livestream.",13.8,24
 orpheus,Orpheus,Orpheus,story,2019,"A low-cost, modular laboratory for the lunar surface, with a lid that doubles as its satellite dish.",34.7,59.2
 maps,Maps,Maps,gallery,,,52.9,84.0
 cmc-unity,CMC Unity,CMC Unity,plain,,,31,83.4

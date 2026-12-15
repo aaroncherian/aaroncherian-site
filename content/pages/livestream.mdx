@@ -1,0 +1,30 @@
+---
+kicker: Making · Engineering
+lede: "A camera mount that rides on a 3D printer's bed, so people can watch their prints over a livestream."
+hero: livestream/holder
+heroRatio: "3:4"
+facts:
+  - { label: "Where", value: "Multimedia Labs, Brown University" }
+  - { label: "Years", value: "2019–2020" }
+  - { label: "Printers", value: "Prusa" }
+  - { label: "Tools", value: "CAD · 3D printing" }
+---
+
+<Section id="livestream" pieces="3dprinting-livestream" title="The livestream" layout="essay">
+I worked part-time at the Multimedia Labs, a makerspace at Brown, when it upgraded to a farm of Prusa 3D printers with a way to livestream each print, so people could keep an eye on them. The camera holder that came with it gave poor results, so I designed my own.
+
+The camera mounts on the print bed itself, so it moves with the bed and keeps a steady view of the print. Here's a sample of the livestream: a good view of the print, and no collisions.
+</Section>
+
+<Section id="parts" title="The parts" layout="stack">
+I designed two new parts and kept the camera holder from the original design.
+
+<Columns cols={2}>
+  <Column title="Bed attachment" src="livestream/bed-attachment" panel="2:1" alt="The bed attachment, in CAD">
+    Fits tightly onto the Prusa build plate, so the camera moves with the bed. I tuned the fit to cut down on motion artifacts in the livestream.
+  </Column>
+  <Column title="Extender and cable guide" src="livestream/extender" panel="2:1" alt="The extender and cable guide, in CAD">
+    Bridges the bed attachment and the camera holder. Its length and angle give a good view without hitting the print head, and a slot guides the flat camera cable away from the moving parts and the print bed.
+  </Column>
+</Columns>
+</Section>
