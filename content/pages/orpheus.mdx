@@ -1,7 +1,7 @@
 ---
 kicker: Making · Design
 lede: "A class project from 2019: a small lab for the Moon, and a full-size model of the dish it would use to send its data home."
-hero: orpheus/orpheus-hero
+hero: orpheus/final-logo
 heroRatio: "16:10"
 facts:
   - { label: "Course", value: "Design of Space Systems" }
@@ -15,27 +15,26 @@ This is a working, full-size model of the communications system for Orpheus, a s
 On the Moon, Orpheus's lid would double as a satellite dish that has to find Earth. In the model, a phone flashlight stands in for Earth: photoresistors on the dish measure how much light reaches them, and an Arduino uses those readings to tilt the lid toward it.
 </Section>
 
-<Section id="idea" pieces="orpheus-modes" title="The idea">
+<Section id="idea" title="The idea">
 Orpheus was meant to be a small, low-cost lab that would let small research groups run experiments on the Moon. We designed ours around one in particular: deploying a MEMS seismometer on the lunar surface.
 
 On paper, it would land, deploy and get to work, tilting its dish toward a ground station on Earth every so often to send the data home. Solar panels and a battery would keep it going through the lunar day and night.
 </Section>
 
 <Section id="build" title="The build">
-Tilting the lid needed linear actuators, and the ones with enough travel cost more than our budget. So I designed and 3D-printed our own: a stepper motor on each of the lid's four sides, raising or lowering its side until the dish faced the light.
+Tilting the lid needed linear actuators, and the ones with enough travel cost more than our budget. So I designed and 3D-printed our own. On each of the lid's four sides, a stepper motor turns a gear that pushes a rail up into the lid, and a tilt plate and a ball-and-socket joint give the lid enough play to tip toward the light.
 
-<Figure src="orpheus/linear-actuators" caption="One actuator on each side of the lid." ratio="4:3" zoom />
+<Figure src="orpheus/linear-actuators" caption="One actuator, part by part." zoom />
 
-Some concept art for the build, and a few photos from it:
+To aim the dish, the actuator on the side facing away from the light extends all the way and the two next to it extend halfway, tipping the lid toward the light.
 
-<Figures cols={2}>
-  <Figure src="orpheus/build-concept" ratio="16:9" zoom group="orpheus-build" />
-  <Figure src="orpheus/workflow" ratio="4:3" zoom group="orpheus-build" />
-  <Figure src="orpheus/build-real-1" ratio="4:3" zoom group="orpheus-build" />
-  <Figure src="orpheus/build-real-2" ratio="4:3" zoom group="orpheus-build" />
-</Figures>
+<Figure src="orpheus/workflow" caption="From a light reading to a tilted lid." zoom />
 </Section>
 
-<Section id="graphics" pieces="orpheus-logo" title="The graphics" zoom>
-I also made the graphics for Orpheus: the logo, which took seven drafts to get to, and the animations of each mode above.
+<Section id="logo" pieces="orpheus-logo" title="The logo" zoom>
+I also made the Orpheus logo. It took seven drafts to get to the one at the top of the page.
+</Section>
+
+<Section id="animations" pieces="orpheus-modes" title="The animations">
+And I animated what Orpheus would do once it landed: deploy, line its dish up with Earth, send its data home, and wait out the night.
 </Section>

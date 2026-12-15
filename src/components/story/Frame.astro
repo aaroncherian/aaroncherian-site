@@ -13,7 +13,7 @@ interface Props {
   label?: string;
   sub?: string;
   big?: boolean;
-  cell?: number; // in a set: the shape of the first image. A taller image gets the same area as it, so its frame is narrower
+  cell?: number; // in a set: the set's typical shape. A taller image gets the same area as it, so its frame is narrower
   play?: boolean; // a video plays silently while it's on screen (see src/scripts/inview.ts)
   zoom?: boolean; // a picture opens full screen at its full resolution when clicked (see src/scripts/zoom.ts)
   group?: string; // zoomable pictures with the same group open as a gallery, one after another

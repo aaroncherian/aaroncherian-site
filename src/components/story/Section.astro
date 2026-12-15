@@ -40,6 +40,9 @@ const kinds = [...new Set(ps.map((p) => kindLabel(p.kind)))].join(', ');
 const layout = Astro.props.layout ?? (!ps.length ? 'text' : ps.length > 1 ? 'row' : ps[0].media.length > 1 ? 'set' : 'side');
 const one = ps[0];
 const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
+// in a set, every image gets the same area as the set's typical (median) shape, so one tall image among wide ones comes out narrower
+const shapes = (one?.media ?? []).map((m) => (m.still?.width && m.still?.height ? m.still.width / m.still.height : 0)).filter(Boolean).sort((a, b) => a - b);
+const cell = shapes.length ? shapes[Math.floor((shapes.length - 1) / 2)] : one?.ratio;
 ---
 <section id={id} class={`sec lay-${layout}${flip ? ' flip' : ''}`} aria-labelledby={`${id}-h`}>
   <div class="sh">
@@ -69,7 +72,7 @@ const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
       <div class="main">
         <div class="set" style={`--cols:${setCols}`}>
           {one.media.map((m, i) => (
-            <Frame item={m} ratio={one.ratio} cell={one.ratio} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} zoom={zoom} group={one.id} />
+            <Frame item={m} ratio={one.ratio} cell={cell} alt={`${one.alt} (${i + 1} of ${one.media.length})`} placeholder={`${kindLabel(one.kind)} ${i + 1}`} label={m.name.replace(/[-_]/g, ' ')} zoom={zoom} group={one.id} />
           ))}
         </div>
       </div>
