@@ -12,7 +12,6 @@
 //           the images of a set open as a gallery you can step through
 import { getContent } from '../../lib/content';
 import { kindLabel } from '../../lib/media';
-import { regionName, type Code } from '../../lib/sky/types';
 import Frame from './Frame.astro';
 
 interface Props {
@@ -35,7 +34,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const nums = project ? ps.map((p) => project.pieces.indexOf(p.id) + 1).filter((n) => n > 0).sort((a, b) => a - b) : [];
 const kick = kicker ?? (nums.length > 1 ? `Plates ${pad(nums[0])}–${pad(nums[nums.length - 1])}` : nums.length ? `Plate ${pad(nums[0])}` : '');
 const heading = title ?? (ps.length === 1 ? ps[0].title : ps.map((p) => p.title).join(', '));
-const codes = [...new Set(ps.flatMap((p) => p.codes))].sort((a, b) => 'SEA'.indexOf(a) - 'SEA'.indexOf(b)) as Code[];
 const kinds = [...new Set(ps.map((p) => kindLabel(p.kind)))].join(', ');
 const layout = Astro.props.layout ?? (!ps.length ? 'text' : ps.length > 1 ? 'row' : ps[0].media.length > 1 ? 'set' : 'side');
 const one = ps[0];
@@ -52,7 +50,7 @@ const asideCap = own ? `max-width:min(440px, ${Math.round(own * 1.4) + 22}px)` :
     {kick && <span class="k">{kick}</span>}
     <h2 id={`${id}-h`}>{heading}</h2>
     {ps.length > 0 && (
-      <span class="meta">{codes.map((c) => <i class={`d ${c.toLowerCase()}`}></i>)}{kinds} · {regionName(codes)}</span>
+      <span class="meta">{kinds}</span>
     )}
   </div>
   {missing.length > 0 && <p class="warn">Not in pieces.csv: {missing.join(', ')}</p>}

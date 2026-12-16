@@ -141,9 +141,7 @@ export function titleFor(data: SkyData, state: SkyState, M: string[] | null): { 
   const n = M.length, pieces = n + (n === 1 ? ' piece' : ' pieces');
   if (sel.k === 'project') {
     const pj = data.projects.find((p) => p.id === sel.id)!;
-    const regs: string[] = [];
-    for (const k of M) { const r = regionName(byId[k].codes); if (!regs.includes(r)) regs.push(r); }
-    return { title: pj.name, sub: `${pieces} · ${regs.join(', ')}${!pj.href && pj.type !== 'gallery' ? ' · page to come' : ''}` };
+    return { title: pj.name, sub: `${pieces}${!pj.href && pj.type !== 'gallery' ? ' · page to come' : ''}` };
   }
   if (sel.k === 'collection') {
     const c = data.collections.find((x) => x.id === sel.id)!;

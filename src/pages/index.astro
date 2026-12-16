@@ -7,7 +7,7 @@ import { getContent } from '../lib/content';
 import { buildSkyData } from '../lib/skydata';
 import { computeDesktop } from '../lib/sky/desktop';
 import { circleFraming, fileUrl, kindLabel, show } from '../lib/media';
-import { PRACTICES, regionName } from '../lib/sky/types';
+import { PRACTICES } from '../lib/sky/types';
 import { drawRatio, hash01 } from '../lib/sky/scraps';
 import { DESK_H } from '../lib/sky/place';
 
@@ -102,7 +102,7 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
       <i class="sep"></i>
       <div class="lg" role="group" aria-label="Practices">
         {PRACTICES.map((pr) => (
-          <button type="button" class="pf" aria-pressed="false" data-sel={`practice:${pr.code}`}><i class={`d ${pr.code.toLowerCase()}`}></i>{pr.name}</button>
+          <button type="button" class="pf" aria-pressed="false" data-sel={`practice:${pr.code}`}>{pr.name}</button>
         ))}
       </div>
     </div>
@@ -140,9 +140,8 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
                 : <video class="lp" src={main.loop} autoplay muted loop playsinline aria-hidden="true"></video>)}
               {main.video && <video class="full" data-src={main.video} poster={main.img?.full} muted loop playsinline controls preload="none"></video>}
             </div>
-            <span class="dt">{p.codes.map((c) => <i class={`d ${c.toLowerCase()}`}></i>)}</span>
           </div>
-          <span class="cap"><b>{p.title}</b><i>{projectName[p.project]} · {regionName(p.codes)}</i></span>
+          <span class="cap"><b>{p.title}</b><i>{projectName[p.project]}</i></span>
         </a>
       ))}
 
@@ -176,7 +175,6 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
         <button type="button" class="px" data-act="close">Close ✕</button>
         <span class="k" data-f="kicker"></span>
         <h2 class="pt" id="plate-title" data-f="title"></h2>
-        <span class="pm" data-f="prac"></span>
         <span class="pm note" data-f="note"></span>
         <p class="ptx" data-f="text"></p>
         <a class="pgo" data-f="page" href="#"></a>

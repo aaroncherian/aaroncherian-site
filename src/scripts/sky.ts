@@ -3,7 +3,7 @@
 
 import { computeDesktop } from '../lib/sky/desktop';
 import { computePhone } from '../lib/sky/phone';
-import type { Code, SkyData, SkyState, View } from '../lib/sky/types';
+import type { SkyData, SkyState, View } from '../lib/sky/types';
 
 export function startSky() {
   // people who ask for less motion get the still images instead of the moving loops
@@ -144,8 +144,6 @@ export function startSky() {
       pxs.style.top = pt.ctop.toFixed(3) + '%';
       f('kicker').textContent = pt.kicker;
       f('title').textContent = pt.title;
-      const prac = f('prac');
-      prac.replaceChildren(...pt.codes.map((c: Code) => Object.assign(document.createElement('i'), { className: `d ${c.toLowerCase()}` })), document.createTextNode(pt.practice));
       f('note').textContent = pt.setNote;
       f('note').hidden = !pt.setNote;
       const text = f('text');

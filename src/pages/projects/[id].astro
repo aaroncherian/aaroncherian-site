@@ -4,7 +4,6 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import '../../styles/story.css';
 import { getContent, resolveMedia, parseRatio } from '../../lib/content';
-import { PRACTICES } from '../../lib/sky/types';
 import Section from '../../components/story/Section.astro';
 import Figure from '../../components/story/Figure.astro';
 import Figures from '../../components/story/Figures.astro';
@@ -54,12 +53,10 @@ const heroCap = `max-width:calc(min(500px, 62vh) * ${heroShape.toFixed(4)} + 22p
 const story = content.projects.filter((p) => p.href);
 const i = story.findIndex((p) => p.id === project.id);
 const next = story.length > 1 ? story[(i + 1) % story.length] : null;
-const used = PRACTICES.filter((pr) => project.pieces.some((k) => content.piece[k].practices.includes(pr.id)));
 ---
 <Base title={project.name} description={fm.lede ?? project.blurb}>
   <div class="crumb">
     <div class="trail"><a href="/">← Back to the map</a>{fm.kicker && <span>{fm.kicker} · {project.name}</span>}</div>
-    <div class="dots" aria-label="Practices">{used.map((pr) => <span><i class={`d ${pr.code.toLowerCase()}`}></i>{pr.name}</span>)}</div>
   </div>
 
   <section class="hero" aria-labelledby="ptitle">
