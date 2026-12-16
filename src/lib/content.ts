@@ -79,6 +79,7 @@ export interface Piece {
   hidden: boolean;
   focus?: { x: number; y: number }; // which part of the picture the circle shows, % across and down (50 50 = middle)
   zoom?: number; // how close in the circle is (1 = the whole picture fits)
+  size: number; // how much room it gets on the homepage, relative to the others (1 = normal)
   circleLoop?: MediaFile; // for a zoomed video: a sharp loop of just what the circle shows
   line: number;
 }
@@ -319,6 +320,7 @@ const PieceRow = z.object({
   hidden: z.string().default(''),
   focus: z.string().default(''),
   zoom: z.string().default(''),
+  size: z.string().default(''),
 });
 
 const ProjectRow = z.object({
@@ -530,6 +532,14 @@ export function loadContent(): Content {
       if (!Number.isFinite(z) || z < 1 || z > 5) at('warning', `zoom should be a number from 1 to 5, like 1.5 (got "${v.zoom}"); ignoring it.`);
       else if (z !== 1) zoom = z;
     }
+    // size on the homepage: small, big, huge, or a number (1 = normal; it scales the piece's area)
+    let size = 1;
+    if (v.size) {
+      const named: Record<string, number> = { small: 0.7, normal: 1, big: 2.1, large: 2.1, huge: 3 };
+      const n = named[v.size.toLowerCase()] ?? Number(v.size.replace(/x$/i, ''));
+      if (!Number.isFinite(n) || n < 0.3 || n > 4) at('warning', `size should be small, big, huge or a number from 0.3 to 4 (got "${v.size}"); using normal.`);
+      else size = n;
+    }
 
     const p: Piece = {
       id: v.id,
@@ -541,6 +551,7 @@ export function loadContent(): Content {
       kind: (v.kind || 'image').toLowerCase(),
       media,
       ratio: measured ?? written ?? 1,
+      size,
       strip,
       section: v.section ? v.section.replace(/^#/, '') : undefined,
       setNote: v.set_note || undefined,

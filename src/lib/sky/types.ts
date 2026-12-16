@@ -27,6 +27,7 @@ export interface SkyPiece {
   region: string; // e.g. "SE"
   collections: string[];
   ratio: number; // width / height of the first image
+  size: number; // room on the homepage relative to the others (1 = normal)
   setCount: number; // how many images (1 = single piece, more = a set)
   setCols: number;
   setRatios: number[]; // width / height of each image in the set (the grid is sized by the first)

@@ -79,6 +79,7 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `hidden` | `yes` to leave it out of the site without deleting the row | |
 | `focus` | The point of the picture that goes in the middle of the circle: % across from the left, then % down from the top. Blank is the middle (`50 50`). Words work too: `left`, `top right`. The circle never shows past the picture's edge (optional) | `84 54` |
 | `zoom` | How close in the circle is: `1` (or blank) fits the whole picture, `2` is twice as close (optional) | `1.8` |
+| `size` | How much room it gets on its homepage scrap compared with the others: `small`, `big`, `huge`, or a number (blank = normal). The scrap grows to fit (optional) | `big` |
 
 `focus` and `zoom` only change the circle on the sky: hovering or opening a piece always shows the whole picture or video. A zoomed video gets its own small loop cut from the full-size video (into `media-cache/`, automatically, whenever you change its focus or zoom), so it stays sharp; a zoomed picture uses a bigger image. Sharpness is still limited by the original: a 1080p video zoomed 4× has about 270 pixels of detail across the circle. They're the last two columns; if your `pieces.csv` doesn't have them yet, type `focus` and `zoom` into the next two empty cells of the header row.
 

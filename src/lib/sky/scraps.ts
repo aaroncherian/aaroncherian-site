@@ -52,9 +52,11 @@ const FRAME = 0.04; // a print's white border, as a share of its width (matches 
 const pieceH = (w: number, r: number) => w * ((1 - 2 * FRAME) / r + 2 * FRAME);
 
 /** Size one project's scrap and lay its pieces out on it (positions relative to the scrap's top-left). */
-function sizeScrap(p: SkyProject, ratio: Record<string, number>, o: Opts) {
-  const ws = p.members.map((k) => Math.sqrt(o.area * drawRatio(ratio[k])));
-  const hs = p.members.map((k, i) => pieceH(ws[i], drawRatio(ratio[k])));
+type PieceInfo = Record<string, { ratio: number; size: number }>;
+
+function sizeScrap(p: SkyProject, info: PieceInfo, o: Opts) {
+  const ws = p.members.map((k) => Math.sqrt(o.area * (info[k].size || 1) * drawRatio(info[k].ratio)));
+  const hs = p.members.map((k, i) => pieceH(ws[i], drawRatio(info[k].ratio)));
   const tot = ws.reduce((a, b) => a + b, 0) + o.gap * (p.members.length - 1);
   // rows: as few as fit, but big groups go to at least two so a scrap doesn't become a long strip
   const n = p.members.length;
@@ -123,9 +125,10 @@ function finish(data: SkyData, sizes: Record<string, ReturnType<typeof sizeScrap
 }
 
 /** Desktop: projects in the rows given by projects.csv (row column; sheet order within a row), fitted to the page. */
-export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: number): ScrapLayout {
+export function scrapsDesktop(data: SkyData, H: number): ScrapLayout {
+  const info: PieceInfo = Object.fromEntries(data.pieces.map((q) => [q.id, { ratio: q.ratio, size: q.size }]));
   const o: Opts = { width: 94.5, left: 2.75, area: 32.5, gap: 1.0, pad: 1.2, band: 3.9, bandLine: 2.3, char: 0.86, page: 1.8, rowMax: 36, tilt: 1.5 };
-  const sizes = Object.fromEntries(data.projects.map((p) => [p.id, sizeScrap(p, ratio, o)]));
+  const sizes = Object.fromEntries(data.projects.map((p) => [p.id, sizeScrap(p, info, o)]));
   // rows: as set in the sheet; projects without a row are packed into rows after them
   const byRow = new Map<number, SkyProject[]>();
   const loose: SkyProject[] = [];
@@ -137,6 +140,8 @@ export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: n
     if (last && used + sizes[p.id].w <= o.width) last.push(p); else rows.push([p]);
   }
   const rowH = rows.map((r) => Math.max(...r.map((p) => sizes[p.id].h)));
+  // the page is as tall as the usual 16:10 unless the rows need more
+  H = Math.max(H, rowH.reduce((a, b) => a + b, 0) + 1.4 * (rows.length - 1) + 3);
   const spare = H - rowH.reduce((a, b) => a + b, 0);
   const vgap = Math.max(1.2, Math.min(3.2, spare / (rows.length + 1)));
   let y = Math.max(1.2, (H - rowH.reduce((a, b) => a + b, 0) - vgap * (rows.length - 1)) / 2);
@@ -176,10 +181,11 @@ export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: n
 }
 
 /** Phone: one scrap under another, in sheet order (row, then position), each the width of the page. */
-export function scrapsPhone(data: SkyData, ratio: Record<string, number>): ScrapLayout {
+export function scrapsPhone(data: SkyData): ScrapLayout {
+  const info: PieceInfo = Object.fromEntries(data.pieces.map((q) => [q.id, { ratio: q.ratio, size: q.size }]));
   const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 13, bandLine: 7.5, char: 2.7, page: 5.5, rowMax: 84, tilt: 1.2 };
   const order = [...data.projects].sort((a, b) => (a.row || 99) - (b.row || 99));
-  const sizes = Object.fromEntries(order.map((p) => [p.id, sizeScrap(p, ratio, o)]));
+  const sizes = Object.fromEntries(order.map((p) => [p.id, sizeScrap(p, info, o)]));
   const centres: Record<string, [number, number]> = {};
   let y = 4;
   for (const p of order) {

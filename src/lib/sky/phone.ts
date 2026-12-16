@@ -16,7 +16,7 @@ export function computePhone(data: SkyData, state: SkyState): View {
   const byId = Object.fromEntries(data.pieces.map((p) => [p.id, p]));
   const ids = data.pieces.map((p) => p.id);
   // the overview: one scrap under another, pieces at their true shapes
-  const S = scrapsPhone(data, Object.fromEntries(data.pieces.map((p) => [p.id, p.ratio])));
+  const S = scrapsPhone(data);
   const T: Record<string, [number, number]> = Object.fromEntries(ids.map((k) => [k, [S.pieces[k].x, S.pieces[k].y]]));
   const { M, mode } = selection(data, state);
   // pieces keep their real shape when a plate opens (switching every piece's shape at once made the page stutter)

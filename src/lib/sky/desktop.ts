@@ -154,12 +154,12 @@ export function titleFor(data: SkyData, state: SkyState, M: string[] | null): { 
 }
 
 export function computeDesktop(data: SkyData, state: SkyState): View {
-  const H = DESK_H, A = 100 / H;
+  // the overview: every project on its own scrap, pieces at their true shapes (it also decides how tall the page is)
+  const S = scrapsDesktop(data, DESK_H);
+  const H = S.height, A = 100 / H;
   const { sel, plate } = state;
   const byId = Object.fromEntries(data.pieces.map((p) => [p.id, p]));
   const ids = data.pieces.map((p) => p.id);
-  // the overview: every project on its own scrap, pieces at their true shapes
-  const S = scrapsDesktop(data, Object.fromEntries(data.pieces.map((p) => [p.id, p.ratio])), H);
   const T: Record<string, [number, number]> = Object.fromEntries(ids.map((k) => [k, [S.pieces[k].x, S.pieces[k].y]]));
   const { M, mode } = selection(data, state);
   // pieces keep their real shape when a plate opens (switching every piece's shape at once made the page stutter)

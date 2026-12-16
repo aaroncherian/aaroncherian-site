@@ -33,6 +33,7 @@ export function buildSkyData(content: Content): SkyData {
         region: p.codes.join(''),
         collections: p.collections,
         ratio: +p.ratio.toFixed(4),
+        size: p.size,
         setCount,
         setCols: p.setCols ?? (p.ratio >= 1.2 ? 2 : 3),
         setRatios: p.media.map((m) => (m.still?.width && m.still?.height ? +(m.still.width / m.still.height).toFixed(4) : +p.ratio.toFixed(4))),
@@ -61,6 +62,6 @@ export function buildSkyData(content: Content): SkyData {
     phoneHeight: phone.height,
   };
   // the phone page is as tall as its stack of scraps
-  data.phoneHeight = scrapsPhone(data, Object.fromEntries(data.pieces.map((q) => [q.id, q.ratio]))).height;
+  data.phoneHeight = scrapsPhone(data).height;
   return data;
 }
