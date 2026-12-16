@@ -54,7 +54,7 @@ const heroShape = heroItem?.still?.width && heroItem?.still?.height ? heroItem.s
 const lines = (text: string, perLine: number) => (text ? Math.ceil(text.length / perLine) : 0);
 const lede = fm.lede ?? project.blurb ?? '';
 const textH =
-  22 + 20 + 84 + 20 +
+  84 + 20 +
   lines(lede, 40) * 35 + 20 +
   (fm.role ? fm.role.trim().split('\n').length * 25 + 20 : 0) +
   (fm.intro ? lines(fm.intro, 52) * 31 + 20 : 0) +
@@ -75,7 +75,6 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
 
   <section class="hero" aria-labelledby="ptitle">
     <div class="hl">
-      <span class="k">{[fm.kicker, `${project.pieces.length} ${project.pieces.length === 1 ? 'piece' : 'pieces'}`, project.years].filter(Boolean).join(' · ')}</span>
       <h1 id="ptitle">{project.name}</h1>
       {(fm.lede ?? project.blurb) && <p class="lede" set:html={highlightText(fm.lede ?? project.blurb ?? '')}></p>}
       {fm.role && <p class="role" set:html={fm.role.trim().split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>')}></p>}
