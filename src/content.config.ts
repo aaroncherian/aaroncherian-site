@@ -14,6 +14,7 @@ const pages = defineCollection({
     heroRatio: z.string().optional(), // shape of the hero placeholder until the file exists, e.g. "16:10"
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+    hand: z.boolean().default(false), // the title and the facts written by hand (the lede and intro stay printed)
   }),
 });
 

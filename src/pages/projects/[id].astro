@@ -73,7 +73,7 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
     <div class="trail"><a href="/">← Back to the map</a>{fm.kicker && <span>{fm.kicker} · {project.name}</span>}</div>
   </div>
 
-  <section class="hero" aria-labelledby="ptitle">
+  <section class={fm.hand ? 'hero hand' : 'hero'} aria-labelledby="ptitle">
     <div class="hl">
       <span class="k">{[fm.kicker, `${project.pieces.length} ${project.pieces.length === 1 ? 'piece' : 'pieces'}`, project.years].filter(Boolean).join(' · ')}</span>
       <h1 id="ptitle">{project.name}</h1>
