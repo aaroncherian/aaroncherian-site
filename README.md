@@ -133,7 +133,7 @@ Below that, write in Markdown and use these blocks. Each `<Section>` appears in 
 
 ```mdx
 <Section id="cards" pieces="business-cards">
-Your words about it. Title, plate number, practices and pictures come from pieces.csv.
+Your words about it. Its title and pictures come from pieces.csv.
 <More href="https://…">Read more →</More>
 </Section>
 

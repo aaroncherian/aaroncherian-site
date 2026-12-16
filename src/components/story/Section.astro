@@ -1,6 +1,6 @@
 ---
 // <Section id="cards" pieces="business-cards"> …your words… </Section>
-// Pulls the piece(s) from pieces.csv: title, plate number, practices and media all come from there.
+// Pulls the piece(s) from pieces.csv: title and media come from there.
 //   pieces  one id, or several separated by commas (shown side by side)
 //   title   override the heading (handy for a group, e.g. "Validation")
 //   layout  "side" (picture + words beside it), "set" (all images of a set), "row" (several pieces in a row),
@@ -30,11 +30,9 @@ const ids = pieces.split(',').map((s) => s.trim()).filter(Boolean);
 const ps = ids.map((i) => content.piece[i]).filter(Boolean);
 const missing = ids.filter((i) => !content.piece[i]);
 const project = ps[0] ? content.project[ps[0].project] : undefined;
-const pad = (n: number) => String(n).padStart(2, '0');
-const nums = project ? ps.map((p) => project.pieces.indexOf(p.id) + 1).filter((n) => n > 0).sort((a, b) => a - b) : [];
-const kick = kicker ?? (nums.length > 1 ? `Plates ${pad(nums[0])}–${pad(nums[nums.length - 1])}` : nums.length ? `Plate ${pad(nums[0])}` : '');
+// no automatic plate numbers; a section can still set its own small label with kicker="…"
+const kick = kicker ?? '';
 const heading = title ?? (ps.length === 1 ? ps[0].title : ps.map((p) => p.title).join(', '));
-const kinds = [...new Set(ps.map((p) => kindLabel(p.kind)))].join(', ');
 const layout = Astro.props.layout ?? (!ps.length ? 'text' : ps.length > 1 ? 'row' : ps[0].media.length > 1 ? 'set' : 'side');
 const one = ps[0];
 const setCols = one ? one.setCols ?? (one.ratio >= 1.2 ? 2 : 3) : 3;
@@ -49,9 +47,6 @@ const asideCap = own ? `max-width:min(440px, ${Math.round(own * 1.4) + 22}px)` :
   <div class="sh">
     {kick && <span class="k">{kick}</span>}
     <h2 id={`${id}-h`}>{heading}</h2>
-    {ps.length > 0 && (
-      <span class="meta">{kinds}</span>
-    )}
   </div>
   {missing.length > 0 && <p class="warn">Not in pieces.csv: {missing.join(', ')}</p>}
 

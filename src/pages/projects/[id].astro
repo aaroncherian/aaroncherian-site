@@ -31,14 +31,12 @@ const fm = entry.data;
 
 // the contents list: every <Section id="…"> in the page, in order
 const toc: { id: string; num: string; label: string }[] = [];
-const pad = (n: number) => String(n).padStart(2, '0');
 for (const m of (entry.body ?? '').matchAll(/<Section\b([^>]*)>/g)) {
   const attr = (name: string) => m[1].match(new RegExp(`${name}\\s*=\\s*"([^"]*)"`))?.[1];
   const id = attr('id');
   if (!id) continue;
   const ids = (attr('pieces') ?? '').split(',').map((s) => s.trim()).filter((i) => content.piece[i]);
-  const nums = ids.map((i) => project.pieces.indexOf(i) + 1).filter((n) => n > 0).sort((a, b) => a - b);
-  const num = attr('kicker') ?? (nums.length > 1 ? `${pad(nums[0])}–${pad(nums[nums.length - 1])}` : nums.length ? pad(nums[0]) : '');
+  const num = attr('kicker') ?? '';
   const label = attr('toc') ?? attr('title') ?? (ids.length === 1 ? content.piece[ids[0]].title : id);
   toc.push({ id, num, label });
 }
