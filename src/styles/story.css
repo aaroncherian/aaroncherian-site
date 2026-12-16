@@ -18,10 +18,6 @@
 .facts dt { padding-top: 3px; font-size: 11.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gold); }
 .facts dd { margin: 0; color: var(--ink); }
 .hm { flex: 1.4 1 480px; min-width: 0; }
-/* hand: true in a page's front matter: the title and the facts are written by hand, as if filled in on a printed form */
-.hand .hl h1 { font-family: var(--hand); font-weight: 700; font-size: clamp(66px, 14vw, 108px); line-height: 0.88; letter-spacing: 0; }
-.hand .facts { gap: 4px 22px; align-items: baseline; }
-.hand .facts dd { font-family: var(--hand); font-weight: 600; font-size: 24px; line-height: 1.15; color: var(--ink-hi); }
 
 .frm { margin: 0; }
 /* every picture and video is mounted on a card and taped in at the top. Pictures stay straight, so the small print
