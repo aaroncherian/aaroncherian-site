@@ -497,7 +497,7 @@ export function loadContent(): Content {
     let strip: number | undefined;
     if (v.strip) {
       const n = Number(v.strip);
-      if (!Number.isInteger(n) || n < 1) at('error', `strip should be a whole number like 1–6 (got "${v.strip}").`);
+      if (!Number.isInteger(n) || n < 1) at('error', `strip should be a whole number from 1 up (got "${v.strip}").`);
       else if (stripSeen.has(n)) at('error', `strip ${n} is also used by "${stripSeen.get(n)}".`);
       else {
         strip = n;
@@ -597,8 +597,8 @@ export function loadContent(): Content {
   for (const c of collections) {
     if (!c.pieces.length) issues.push({ level: 'warning', file: 'collections.csv', line: c.line, message: `"${c.id}" has no pieces yet.` });
   }
-  if (stripSeen.size && stripSeen.size !== 6) {
-    issues.push({ level: 'warning', file: 'pieces.csv', message: `${stripSeen.size} pieces are in the first-look strip; the design expects 6.` });
+  if (stripSeen.size && stripSeen.size < 6) {
+    issues.push({ level: 'warning', file: 'pieces.csv', message: `${stripSeen.size} pieces are in the first-look strip; it shows 6, so give at least 6 a strip number.` });
   }
 
   return { pieces, allPieces, projects: projects.filter((p) => p.pieces.length), collections, piece, project, collection, issues, circleJobs };

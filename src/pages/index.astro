@@ -68,22 +68,37 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
 <Base>
   <section class="strip" aria-label="A look at everything">
     <div class="sth">
-      <span class="k">A look at everything</span>
+      <span class="k sk">A look at everything</span>
       <span class="sw">Swipe →</span>
     </div>
     <div class="sr">
-      {strip.map(({ p, stripImg }) => (
-        <a href="#sky" class="si" data-open={p.id} style={`--r:${(stripImg?.ratio ?? p.ratio).toFixed(4)}`}>
+      {strip.map(({ p, stripImg }, i) => (
+        <a href="#sky" class="si" data-open={p.id} data-project={p.project} hidden={i >= 6} style={`--r:${(stripImg?.ratio ?? p.ratio).toFixed(4)}`}>
           <div class="sfr">
             <div class="ss">
               {stripImg?.img ? <img src={stripImg.img.src} width={stripImg.img.width} height={stripImg.img.height} alt={p.alt} loading="lazy" decoding="async" /> : <span class="ph">{kindLabel(p.kind)}</span>}
               {stripImg?.loop && <video class="lp" src={stripImg.loop} autoplay muted loop playsinline aria-hidden="true"></video>}
             </div>
+            <span class="scap"><b>{p.title}</b><i>{projectName[p.project]}</i></span>
           </div>
-          <span class="scap"><b>{p.title}</b><i>{projectName[p.project]}</i></span>
         </a>
       ))}
     </div>
+    {/* with more than six in the pool, each visit shows a different six, one per project where it can; this runs
+        before the page is painted, so nothing jumps */}
+    <script is:inline>
+      (() => {
+        const sr = document.currentScript.previousElementSibling;
+        const all = [...sr.children];
+        if (all.length <= 6) return;
+        for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+        const pick = [], seen = new Set();
+        for (const el of all) if (pick.length < 6 && !seen.has(el.dataset.project)) { pick.push(el); seen.add(el.dataset.project); }
+        for (const el of all) if (pick.length < 6 && !pick.includes(el)) pick.push(el);
+        all.forEach((el) => { el.hidden = !pick.includes(el); });
+        pick.forEach((el) => sr.appendChild(el));
+      })();
+    </script>
   </section>
 
   <div class="bar" id="bar">

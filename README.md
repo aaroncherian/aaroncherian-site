@@ -68,7 +68,7 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `kind` | What it is; used for the placeholder label | `photo`, `map`, `video`, `gif`, `poster`, `card`… |
 | `media` | File name(s) in `media/<project>/`, without the extension. Several separated by `\|` make a **set** (the first is the cover) | `card-1\|card-2\|card-back` |
 | `ratio` | Shape as width x height. Only needed until the image is in; after that the image's own shape is used | `3x4`, `16x9` |
-| `strip` | 1–6 to show it in the first-look strip at the top, in that order (optional) | `2` |
+| `strip` | Puts it in the pool for the Polaroids at the top: any whole number from 1 up. The page shows six; with more than six in the pool, each visit picks a different six (one per project where it can). Without JavaScript, the six lowest numbers show (optional) | `2` |
 | `section` | The section of its project page to link to (story projects) | `cards` |
 | `set_note` | Line shown on a set's plate (optional) | `Six cards and the back they share` |
 | `set_cols` | How many columns a set opens in (optional) | `2` |
