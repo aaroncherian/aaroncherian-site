@@ -31,6 +31,7 @@
   --mount-shadow: 0 1px 1px rgba(70, 52, 28, 0.08), 0 10px 22px -12px rgba(70, 52, 28, 0.4);
   --serif: 'Cormorant Garamond', Georgia, serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --sans: 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; /* project names on the homepage scraps */
   --wrap: 1360px;
   --pad: clamp(16px, 4vw, 48px);
 }
