@@ -136,7 +136,7 @@ function finish(data: SkyData, sizes: Record<string, ReturnType<typeof sizeScrap
 /** Desktop: projects in the rows given by projects.csv (row column; sheet order within a row), fitted to the page. */
 export function scrapsDesktop(data: SkyData, H: number): ScrapLayout {
   const info: PieceInfo = Object.fromEntries(data.pieces.map((q) => [q.id, { ratio: q.ratio, size: q.size }]));
-  const o: Opts = { width: 94.5, left: 2.75, area: 32.5, gap: 1.0, pad: 1.2, band: 3.9, bandLine: 2.2, char: 0.9, page: 1.8, rowMax: 36, tilt: 1.5, noteChar: 0.6, noteLine: 1.55, noteMin: 11.5 };
+  const o: Opts = { width: 94.5, left: 2.75, area: 32.5, gap: 1.0, pad: 1.2, band: 4.1, bandLine: 2.2, char: 0.86, page: 1.8, rowMax: 36, tilt: 1.5, noteChar: 0.6, noteLine: 1.55, noteMin: 11.5 };
   const sizes = Object.fromEntries(data.projects.map((p) => [p.id, sizeScrap(p, info, o)]));
   // rows: as set in the sheet; projects without a row are packed into rows after them
   const byRow = new Map<number, SkyProject[]>();
@@ -192,7 +192,7 @@ export function scrapsDesktop(data: SkyData, H: number): ScrapLayout {
 /** Phone: one scrap under another, in sheet order (row, then position), each the width of the page. */
 export function scrapsPhone(data: SkyData): ScrapLayout {
   const info: PieceInfo = Object.fromEntries(data.pieces.map((q) => [q.id, { ratio: q.ratio, size: q.size }]));
-  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 13, bandLine: 7, char: 2.8, page: 5.5, rowMax: 84, tilt: 1.2, noteChar: 1.9, noteLine: 4.9, noteMin: 40 };
+  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 13.5, bandLine: 7, char: 2.7, page: 5.5, rowMax: 84, tilt: 1.2, noteChar: 1.9, noteLine: 4.9, noteMin: 40 };
   const order = [...data.projects].sort((a, b) => (a.row || 99) - (b.row || 99));
   const sizes = Object.fromEntries(order.map((p) => [p.id, sizeScrap(p, info, o)]));
   const centres: Record<string, [number, number]> = {};

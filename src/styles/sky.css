@@ -104,9 +104,9 @@
 .stage[data-shape='r'] .sl > video.lpc { display: none; }
 .stage[data-shape='r'] .dt { bottom: 7%; }
 .stage[data-shape='r'] .here { border-radius: 4px; }
-/* the name, in Work Sans semi-bold, centred across the top of its scrap */
+/* the name, handwritten in ink (Caveat bold), centred across the top of its scrap; the note below is the same hand in pencil */
 /* the arrow flows on after the name's last word, so a wrapped name keeps it on the same line */
-.stage[data-shape='r'] .pl { display: block; transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)); transform-origin: 50% 50%; min-height: 0; text-align: center; text-wrap: balance; font-family: var(--sans); font-style: normal; font-weight: 600; font-size: calc(var(--u) * 1.65); letter-spacing: -0.01em; line-height: 1.1; }
+.stage[data-shape='r'] .pl { display: block; transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)); transform-origin: 50% 50%; min-height: 0; text-align: center; text-wrap: balance; font-family: var(--hand); font-style: normal; font-weight: 700; font-size: calc(var(--u) * 2.3); line-height: 0.95; }
 .stage[data-shape='r'] .pl span { white-space: normal; }
 .stage[data-shape='r'] .pl small { font-weight: 400; font-size: max(10px, calc(var(--u) * 0.85)); white-space: nowrap; opacity: 0.6; margin-left: 0.45em; }
 .stage[data-shape='r'] .pl:hover small { opacity: 1; }
