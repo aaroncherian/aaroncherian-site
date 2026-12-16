@@ -55,7 +55,7 @@ const tear = (id: string, w: number, h: number) => {
   return `clip-path:polygon(${out.join(',')})`;
 };
 const tapes = (id: string, w: number) =>
-  (w > 22 ? [[9, -26], [91, 24]] : [[30 + hash01(id, 7) * 40, (hash01(id, 8) - 0.5) * 16]]).map(([x, a]) => `left:${x.toFixed(1)}%;--ta:${a.toFixed(1)}deg`);
+  [[42 + hash01(id, 7) * 16, (hash01(id, 8) - 0.5) * 10]].map(([x, a]) => `left:${x.toFixed(1)}%;--ta:${a.toFixed(1)}deg`);
 const total = content.pieces.length;
 
 // the focus and zoom columns: where each circle on the sky is centred, and how close in it is
@@ -163,7 +163,7 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
         const st = `left:${l.x.toFixed(2)}%;top:${l.y.toFixed(2)}%;opacity:${l.o};--tilt:${(l.r ?? 0).toFixed(2)}deg${l.mw !== undefined ? `;max-width:${l.mw.toFixed(2)}%` : ''}`;
         const name = pj.label.replace(/\n/g, ' ');
         return pj.href ? (
-          <a class="pl" href={pj.href} data-project={pj.id} style={st}><span>{name}</span><small>page →</small></a>
+          <a class="pl" href={pj.href} data-project={pj.id} style={st}><span>{name}</span><small aria-label="open its page">→</small></a>
         ) : (
           <button type="button" class="pl" data-project={pj.id} style={st}><span>{name}</span></button>
         );

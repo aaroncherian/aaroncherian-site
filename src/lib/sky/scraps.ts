@@ -121,7 +121,7 @@ function finish(data: SkyData, sizes: Record<string, ReturnType<typeof sizeScrap
 
 /** Desktop: projects in the rows given by projects.csv (row column; sheet order within a row), fitted to the page. */
 export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: number): ScrapLayout {
-  const o: Opts = { width: 94, left: 3, area: 31.3, gap: 1.0, pad: 1.3, band: 3.3, bandLine: 1.9, char: 0.66, page: 4.4, rowMax: 31, tilt: 2.6 };
+  const o: Opts = { width: 94, left: 3, area: 35, gap: 1.0, pad: 1.3, band: 3.2, bandLine: 1.9, char: 0.66, page: 1.6, rowMax: 36, tilt: 1.5 };
   const sizes = Object.fromEntries(data.projects.map((p) => [p.id, sizeScrap(p, ratio, o)]));
   // rows: as set in the sheet; projects without a row are packed into rows after them
   const byRow = new Map<number, SkyProject[]>();
@@ -140,16 +140,16 @@ export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: n
   const centres: Record<string, [number, number]> = {};
   rows.forEach((row, ri) => {
     const ws = row.map((p) => sizes[p.id].w), tot = ws.reduce((a, b) => a + b, 0);
-    const gap = row.length > 1 ? Math.max(-0.6, Math.min(6, (o.width - tot) / (row.length - 1))) : 0;
+    // even gaps, and the row centred on the page, so spacing is the same everywhere
+    const gap = row.length > 1 ? Math.max(-0.6, Math.min(3.2, (o.width - tot) / (row.length - 1))) : 0;
     const span = tot + gap * (row.length - 1), squeeze = span > o.width ? o.width / span : 1;
-    let x = o.left + (row.length > 1 ? 0 : (o.width - tot) / 2);
-    const last = ri === rows.length - 1;
-    row.forEach((p, k) => {
+    let x = o.left + Math.max(0, (o.width - span) / 2);
+    row.forEach((p) => {
       const s = sizes[p.id];
-      // a little looser than a grid: each scrap nudged and set at its own height in the row
-      const jx = (hash01(p.id, 2) - 0.5) * 2.0, jy = (hash01(p.id, 3) - 0.5) * 1.4;
-      const dy = (rowH[ri] - s.h) * hash01(p.id, 4) * (last ? 0.35 : 0.7);
-      centres[p.id] = [x + (s.w / 2) * squeeze + (k && k < row.length - 1 ? jx : 0), y + s.h / 2 + dy + jy];
+      // a little looser than a grid: each scrap set slightly differently in its row
+      const jy = (hash01(p.id, 3) - 0.5) * 0.8;
+      const dy = (rowH[ri] - s.h) * hash01(p.id, 4) * 0.35;
+      centres[p.id] = [x + (s.w / 2) * squeeze, y + s.h / 2 + dy + jy];
       x += (s.w + gap) * squeeze;
     });
     y += rowH[ri] + vgap;
@@ -174,7 +174,7 @@ export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: n
 
 /** Phone: one scrap under another, in sheet order (row, then position), each the width of the page. */
 export function scrapsPhone(data: SkyData, ratio: Record<string, number>): ScrapLayout {
-  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 11, bandLine: 6.5, char: 2.05, page: 13, rowMax: 84, tilt: 1.6 };
+  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 11, bandLine: 6.5, char: 2.05, page: 5, rowMax: 84, tilt: 1.2 };
   const order = [...data.projects].sort((a, b) => (a.row || 99) - (b.row || 99));
   const sizes = Object.fromEntries(order.map((p) => [p.id, sizeScrap(p, ratio, o)]));
   const centres: Record<string, [number, number]> = {};
