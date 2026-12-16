@@ -19,7 +19,7 @@ export interface ScrapBox {
 export interface ScrapLayout {
   scraps: Record<string, ScrapBox>;
   pieces: Record<string, { x: number; y: number; w: number }>; // centre and width (frame included)
-  labels: Record<string, { x: number; y: number; r: number; mw: number }>; // left edge of the name, its tilt and widest line
+  labels: Record<string, { x: number; y: number; r: number; mw: number }>; // centre of the name, its tilt and widest line
   height: number;
 }
 
@@ -78,8 +78,10 @@ function sizeScrap(p: SkyProject, ratio: Record<string, number>, o: Opts) {
   const rowH = rows.map((r) => Math.max(...r.map((i) => hs[i])));
   // the name: one line if it fits, else two (balanced)
   const name = p.label.replace(/\n/g, ' ');
-  const one = name.length * o.char, wrap = one > 13 * o.char;
-  const nameW = wrap ? Math.ceil(name.length / 2 + 2) * o.char : one;
+  // capitals are wider than lower case: count them as about one and a third
+  const ems = (t: string) => [...t].reduce((a, ch) => a + (ch >= 'A' && ch <= 'Z' ? 1.35 : ch === ' ' ? 0.55 : 1), 0);
+  const one = ems(name) * o.char, wrap = one > 13 * o.char;
+  const nameW = wrap ? (ems(name) / 2 + 2) * o.char : one;
   const pageW = p.href ? o.page : 0;
   const w = Math.max(Math.max(...rowW) + 2 * o.pad, nameW + pageW + 2 * o.pad + 0.6);
   const band = o.band + (wrap ? o.bandLine : 0);
@@ -113,7 +115,8 @@ function finish(data: SkyData, sizes: Record<string, ReturnType<typeof sizeScrap
       const [tx, ty] = turn(x0 + px, y0 + py, cx, cy, r);
       pieces[k] = { x: tx, y: ty, w: pw };
     }
-    const [lx, ly] = turn(x0 + o.pad, y0 + s.band / 2 + 0.15, cx, cy, r);
+    // the name is centred across the top of its scrap
+    const [lx, ly] = turn(cx, y0 + s.band / 2 + 0.2, cx, cy, r);
     labels[p.id] = { x: lx, y: ly, r, mw: s.w - 2 * o.pad };
   }
   return { scraps, pieces, labels };
@@ -121,7 +124,7 @@ function finish(data: SkyData, sizes: Record<string, ReturnType<typeof sizeScrap
 
 /** Desktop: projects in the rows given by projects.csv (row column; sheet order within a row), fitted to the page. */
 export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: number): ScrapLayout {
-  const o: Opts = { width: 94, left: 3, area: 35, gap: 1.0, pad: 1.3, band: 3.2, bandLine: 1.9, char: 0.66, page: 1.6, rowMax: 36, tilt: 1.5 };
+  const o: Opts = { width: 94.5, left: 2.75, area: 32.5, gap: 1.0, pad: 1.2, band: 3.9, bandLine: 2.3, char: 0.86, page: 1.8, rowMax: 36, tilt: 1.5 };
   const sizes = Object.fromEntries(data.projects.map((p) => [p.id, sizeScrap(p, ratio, o)]));
   // rows: as set in the sheet; projects without a row are packed into rows after them
   const byRow = new Map<number, SkyProject[]>();
@@ -174,7 +177,7 @@ export function scrapsDesktop(data: SkyData, ratio: Record<string, number>, H: n
 
 /** Phone: one scrap under another, in sheet order (row, then position), each the width of the page. */
 export function scrapsPhone(data: SkyData, ratio: Record<string, number>): ScrapLayout {
-  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 11, bandLine: 6.5, char: 2.05, page: 5, rowMax: 84, tilt: 1.2 };
+  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 13, bandLine: 7.5, char: 2.7, page: 5.5, rowMax: 84, tilt: 1.2 };
   const order = [...data.projects].sort((a, b) => (a.row || 99) - (b.row || 99));
   const sizes = Object.fromEntries(order.map((p) => [p.id, sizeScrap(p, ratio, o)]));
   const centres: Record<string, [number, number]> = {};

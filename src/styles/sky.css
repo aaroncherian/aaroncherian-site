@@ -104,10 +104,10 @@
 .stage[data-shape='r'] .sl > video.lpc { display: none; }
 .stage[data-shape='r'] .dt { bottom: 7%; }
 .stage[data-shape='r'] .here { border-radius: 4px; }
-/* the name, written in bold on its scrap */
+/* the name, in bold, centred across the top of its scrap */
 /* the arrow flows on after the name's last word, so a wrapped name keeps it on the same line */
-.stage[data-shape='r'] .pl { display: block; transform: translate(0, -50%) rotate(var(--tilt, 0deg)); transform-origin: 0 50%; min-height: 0; text-align: left; font-weight: 700; font-size: calc(var(--u) * 1.5); line-height: 1.02; }
-.stage[data-shape='r'] .pl span { white-space: normal; text-wrap: balance; }
+.stage[data-shape='r'] .pl { display: block; transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)); transform-origin: 50% 50%; min-height: 0; text-align: center; text-wrap: balance; font-style: normal; font-weight: 700; font-size: calc(var(--u) * 1.85); line-height: 1.05; }
+.stage[data-shape='r'] .pl span { white-space: normal; }
 .stage[data-shape='r'] .pl small { font-weight: 400; font-size: max(10px, calc(var(--u) * 0.85)); white-space: nowrap; opacity: 0.6; margin-left: 0.45em; }
 .stage[data-shape='r'] .pl:hover small { opacity: 1; }
 /* a piece whose picture is still to come: a pencil outline on the paper, not a grey box */
@@ -171,7 +171,6 @@
 @media (max-width: 720px) {
   .body { margin: 14px 0 28px; }
   .stage { aspect-ratio: 100 / 258.5; --u: 3.1cqw; }
-  .stage[data-shape='r'] .pl { font-size: calc(var(--u) * 1.5); }
   .pc { z-index: 2; }
   .sl { font-size: 7px; letter-spacing: 0.08em; }
   .dt { bottom: 10%; }
