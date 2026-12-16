@@ -49,7 +49,19 @@ const heroItem = heroPiece ? heroPiece.media[0] : fm.hero ? resolveMedia(project
 const heroRatio = heroPiece?.ratio ?? parseRatio(fm.heroRatio ?? '') ?? 16 / 10;
 // the header picture is at most about 500px tall (less on a short screen), so a tall one comes out narrower instead of towering
 const heroShape = heroItem?.still?.width && heroItem?.still?.height ? heroItem.still.width / heroItem.still.height : heroRatio;
-const heroCap = `max-width:calc(min(500px, 62vh) * ${heroShape.toFixed(4)} + 22px)`;
+// the picture beside the header is about as tall as the header's words (FreeMoCap's long intro gets the full 500px;
+// a short header gets a smaller picture), so it never towers over the text next to it
+const lines = (text: string, perLine: number) => (text ? Math.ceil(text.length / perLine) : 0);
+const lede = fm.lede ?? project.blurb ?? '';
+const textH =
+  22 + 20 + 84 + 20 +
+  lines(lede, 40) * 35 + 20 +
+  (fm.role ? fm.role.trim().split('\n').length * 25 + 20 : 0) +
+  (fm.intro ? lines(fm.intro, 52) * 31 + 20 : 0) +
+  fm.facts.reduce((a, f) => a + Math.max(1, lines(f.value, 54)) * 24 + 8, fm.facts.length ? 20 : 0) +
+  (fm.links.length ? 44 : 0);
+const heroH = Math.round(Math.max(300, Math.min(500, textH)));
+const heroCap = `max-width:calc(min(${heroH}px, 62vh) * ${heroShape.toFixed(4)} + 22px)`;
 
 // previous / next among the projects that have pages
 const story = content.projects.filter((p) => p.href);

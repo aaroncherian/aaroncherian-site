@@ -10,6 +10,7 @@ import { getContent } from '../../lib/content';
 import Plate from '../../components/writing/Plate.astro';
 import Pull from '../../components/story/Pull.astro';
 import Note from '../../components/story/Note.astro';
+import Para from '../../components/story/Para.astro';
 
 export async function getStaticPaths() {
   const pages = await getCollection('writing');
@@ -50,7 +51,7 @@ const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label')
   )}
 
   <article class="prose">
-    <Content components={{ Plate, Pull, Note }} />
+    <Content components={{ Plate, Pull, Note, p: Para }} />
   </article>
 
   <nav class="nx" aria-label="More">
