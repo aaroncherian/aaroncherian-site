@@ -38,6 +38,8 @@ export function startSky() {
   stage.querySelectorAll<HTMLElement>('.pl').forEach((el) => labels.set(el.dataset.project!, el));
   const scraps = new Map<string, HTMLElement>();
   stage.querySelectorAll<HTMLElement>('.scrap').forEach((el) => scraps.set(el.dataset.project!, el));
+  const notes = new Map<string, HTMLElement>();
+  stage.querySelectorAll<HTMLElement>('.sn').forEach((el) => notes.set(el.dataset.project!, el));
   const here = $('.here')!, sheet = $('.sheet')!, scrim = $('.scrim')!, pxs = $('.pxs')!, plate = $('.plate')!;
   const lines: HTMLElement[] = [];
   const f = (name: string) => plate.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
@@ -105,6 +107,13 @@ export function startSky() {
       place(el, l);
       el.style.setProperty('--tilt', `${(l.r ?? 0).toFixed(2)}deg`);
       el.style.maxWidth = l.mw !== undefined ? `${l.mw.toFixed(2)}%` : '';
+    }
+    for (const [id, el] of notes) {
+      const nt = v.notes[id];
+      if (!nt) continue;
+      place(el, nt, false);
+      el.style.setProperty('--tilt', `${nt.r.toFixed(2)}deg`);
+      el.style.maxWidth = `${nt.mw.toFixed(2)}%`;
     }
     for (const [id, el] of scraps) {
       const sc = v.scraps[id];

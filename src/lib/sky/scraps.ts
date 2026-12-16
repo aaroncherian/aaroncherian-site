@@ -20,6 +20,7 @@ export interface ScrapLayout {
   scraps: Record<string, ScrapBox>;
   pieces: Record<string, { x: number; y: number; w: number }>; // centre and width (frame included)
   labels: Record<string, { x: number; y: number; r: number; mw: number }>; // centre of the name, its tilt and widest line
+  notes: Record<string, { x: number; y: number; r: number; mw: number }>; // centre of the scrawled note
   height: number;
 }
 
@@ -46,6 +47,9 @@ interface Opts {
   page: number; // room for "page →"
   rowMax: number; // widest a row of pieces may get on one scrap
   tilt: number; // largest tilt for taped scraps, degrees (cards hang straighter)
+  noteChar: number; // rough width of one character of the scrawled note
+  noteLine: number; // its line height
+  noteMin: number; // narrowest a scrap with a note may be
 }
 
 const FRAME = 0.04; // a print's white border, as a share of its width (matches .fr padding)
@@ -85,9 +89,13 @@ function sizeScrap(p: SkyProject, info: PieceInfo, o: Opts) {
   const one = ems(name) * o.char, wrap = one > 13 * o.char;
   const nameW = wrap ? (ems(name) / 2 + 2) * o.char : one;
   const pageW = p.href ? o.page : 0;
-  const w = Math.max(Math.max(...rowW) + 2 * o.pad, nameW + pageW + 2 * o.pad + 0.6);
+  const w = Math.max(Math.max(...rowW) + 2 * o.pad, nameW + pageW + 2 * o.pad + 0.6, p.scrawl ? o.noteMin : 0);
   const band = o.band + (wrap ? o.bandLine : 0);
-  const h = band + rowH.reduce((a, b) => a + b + o.gap, 0) + 0.6;
+  // the scrawl: as many lines as it takes at this width
+  const perLine = Math.max(8, Math.floor((w - 2 * o.pad) / o.noteChar));
+  const noteLines = p.scrawl ? Math.ceil(p.scrawl.length / perLine) : 0;
+  const foot = noteLines ? noteLines * o.noteLine + 1.0 : 0;
+  const h = band + rowH.reduce((a, b) => a + b + o.gap, 0) + 0.6 + foot;
   const at: Record<string, [number, number, number]> = {};
   let y = band;
   rows.forEach((r, ri) => {
@@ -96,7 +104,7 @@ function sizeScrap(p: SkyProject, info: PieceInfo, o: Opts) {
     r.forEach((i) => { at[p.members[i]] = [x + ws[i] / 2, yc, ws[i]]; x += ws[i] + o.gap; });
     y += rowH[ri] + o.gap;
   });
-  return { w, h, band, at, nameW: nameW + 0.6 };
+  return { w, h, band, foot, at, nameW: nameW + 0.6 };
 }
 
 /** Rotate (x, y) about (cx, cy) by r degrees. */
@@ -106,7 +114,7 @@ function turn(x: number, y: number, cx: number, cy: number, r: number): [number,
 }
 
 function finish(data: SkyData, sizes: Record<string, ReturnType<typeof sizeScrap>>, centres: Record<string, [number, number]>, o: Opts): Omit<ScrapLayout, 'height'> {
-  const scraps: ScrapLayout['scraps'] = {}, pieces: ScrapLayout['pieces'] = {}, labels: ScrapLayout['labels'] = {};
+  const scraps: ScrapLayout['scraps'] = {}, pieces: ScrapLayout['pieces'] = {}, labels: ScrapLayout['labels'] = {}, notes: ScrapLayout['notes'] = {};
   for (const p of data.projects) {
     const s = sizes[p.id], [cx, cy] = centres[p.id];
     const r = (hash01(p.id, 1) - 0.5) * 2 * o.tilt * (p.mount === 'corners' ? 0.45 : 1);
@@ -120,14 +128,15 @@ function finish(data: SkyData, sizes: Record<string, ReturnType<typeof sizeScrap
     // the name is centred across the top of its scrap
     const [lx, ly] = turn(cx, y0 + s.band / 2 + 0.2, cx, cy, r);
     labels[p.id] = { x: lx, y: ly, r, mw: s.w - 2 * o.pad };
+    if (s.foot) { const [nx, ny] = turn(cx, y0 + s.h - s.foot / 2 - 0.15, cx, cy, r); notes[p.id] = { x: nx, y: ny, r, mw: s.w - 2 * o.pad }; }
   }
-  return { scraps, pieces, labels };
+  return { scraps, pieces, labels, notes };
 }
 
 /** Desktop: projects in the rows given by projects.csv (row column; sheet order within a row), fitted to the page. */
 export function scrapsDesktop(data: SkyData, H: number): ScrapLayout {
   const info: PieceInfo = Object.fromEntries(data.pieces.map((q) => [q.id, { ratio: q.ratio, size: q.size }]));
-  const o: Opts = { width: 94.5, left: 2.75, area: 32.5, gap: 1.0, pad: 1.2, band: 3.9, bandLine: 2.2, char: 0.9, page: 1.8, rowMax: 36, tilt: 1.5 };
+  const o: Opts = { width: 94.5, left: 2.75, area: 32.5, gap: 1.0, pad: 1.2, band: 3.9, bandLine: 2.2, char: 0.9, page: 1.8, rowMax: 36, tilt: 1.5, noteChar: 0.6, noteLine: 1.55, noteMin: 11.5 };
   const sizes = Object.fromEntries(data.projects.map((p) => [p.id, sizeScrap(p, info, o)]));
   // rows: as set in the sheet; projects without a row are packed into rows after them
   const byRow = new Map<number, SkyProject[]>();
@@ -183,7 +192,7 @@ export function scrapsDesktop(data: SkyData, H: number): ScrapLayout {
 /** Phone: one scrap under another, in sheet order (row, then position), each the width of the page. */
 export function scrapsPhone(data: SkyData): ScrapLayout {
   const info: PieceInfo = Object.fromEntries(data.pieces.map((q) => [q.id, { ratio: q.ratio, size: q.size }]));
-  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 13, bandLine: 7, char: 2.8, page: 5.5, rowMax: 84, tilt: 1.2 };
+  const o: Opts = { width: 92, left: 4, area: 360, gap: 2.6, pad: 4, band: 13, bandLine: 7, char: 2.8, page: 5.5, rowMax: 84, tilt: 1.2, noteChar: 1.9, noteLine: 4.9, noteMin: 40 };
   const order = [...data.projects].sort((a, b) => (a.row || 99) - (b.row || 99));
   const sizes = Object.fromEntries(order.map((p) => [p.id, sizeScrap(p, info, o)]));
   const centres: Record<string, [number, number]> = {};

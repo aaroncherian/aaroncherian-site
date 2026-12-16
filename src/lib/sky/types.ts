@@ -51,6 +51,7 @@ export interface SkyProject {
   paper: string; // what its scrap is: plain, stock, kraft, ruled, legal, graph, card, card-warm, card-grey
   mount: 'tape' | 'corners'; // taped into the notebook, or held by photo corners
   row: number; // which row of the page it sits in (0 = wherever it fits)
+  scrawl: string; // the handwritten line at the bottom of its scrap: years · note ('' for galleries)
 }
 
 export interface SkyCollection {
@@ -119,6 +120,7 @@ export interface View {
   orbs: Record<string, Box & { d: number }>;
   labels: Record<string, { x: number; y: number; o: number; r?: number; mw?: number }>; // r: tilt (deg); mw: widest it may get (% of width)
   scraps: Record<string, { x: number; y: number; w: number; h: number; r: number; o: number }>; // centre and size in %, tilt in deg
+  notes: Record<string, { x: number; y: number; o: number; r: number; mw: number }>; // the scrawled line on each scrap
   lines: { x: number; y: number; w: number; a: number; o: number }[];
   here: Box;
   sheet: { top: number; h: number; o: number };

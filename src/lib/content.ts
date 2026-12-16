@@ -95,6 +95,7 @@ export interface Project {
   paper: string; // the scrap it sits on in the overview (see PAPERS in src/lib/sky/scraps.ts)
   mount: 'tape' | 'corners'; // taped in, or held by photo corners
   row: number; // its row in the overview (0 = wherever it fits)
+  note?: string; // a short line scrawled at the bottom of its scrap (falls back to blurb)
   pieces: string[]; // visible piece ids, in ring order
   pageFile?: string; // content/pages/<id>.mdx, if it exists
   href: string;
@@ -335,6 +336,7 @@ const ProjectRow = z.object({
   paper: z.string().default(''),
   mount: z.string().default(''),
   row: z.string().default(''),
+  note: z.string().default(''),
 });
 
 const CollectionRow = z.object({
@@ -424,6 +426,7 @@ export function loadContent(): Content {
       paper: (PAPERS as string[]).includes(paper) ? paper : 'plain',
       mount: mount === 'corners' ? 'corners' : 'tape',
       row: Number.isInteger(rowNum) && rowNum > 0 ? rowNum : 0,
+      note: v.note || undefined,
       pieces: [],
       pageFile: mdx,
       href: type === 'story' && mdx ? `/projects/${v.id}/` : '',

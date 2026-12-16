@@ -111,12 +111,15 @@ export function computePhone(data: SkyData, state: SkyState): View {
   const orbs: View['orbs'] = {};
   const labels: View['labels'] = {};
   const scraps: View['scraps'] = {};
+  const notes: View['notes'] = {};
   for (const p of data.projects) {
     const has = mode === 'const' ? p.members.some((k) => inM.has(k)) : true;
     const show = plate || mode === 'grid' ? 0 : mode === 'const' ? (has ? 1 : 0.3) : 1;
     const l = S.labels[p.id], sc = S.scraps[p.id];
     labels[p.id] = { x: l.x, y: l.y * A, o: show, r: l.r, mw: l.mw };
     scraps[p.id] = { x: sc.x, y: sc.y * A, w: sc.w, h: sc.h * A, r: sc.r, o: show };
+    const nt = S.notes[p.id];
+    if (nt) notes[p.id] = { x: nt.x, y: nt.y * A, o: show, r: nt.r, mw: nt.mw };
   }
 
   const { title, sub } = titleFor(data, state, M);
@@ -131,6 +134,7 @@ export function computePhone(data: SkyData, state: SkyState): View {
     orbs,
     labels,
     scraps,
+    notes,
     lines: lineUnits.map((l) => ({ x: l.x, y: l.yu * A, w: l.w, a: l.a, o: l.o })),
     here: toBox(here),
     sheet: { top: sh.tu * A, h: sh.hu * A, o: sh.o },

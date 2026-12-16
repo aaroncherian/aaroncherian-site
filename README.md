@@ -101,6 +101,7 @@ Projects sit on the homepage in the rows given by `row`, left to right in the or
 | `paper` | The scrap it sits on: `plain`, `stock`, `kraft`, `ruled`, `legal`, `graph`, or a card: `card`, `card-warm`, `card-grey`. Defaults to `plain` |
 | `mount` | `tape` (taped in, torn along one edge) or `corners` (a clean card held by black photo corners; used for the art). Defaults to `tape` |
 | `row` | Which row of the homepage it sits in, from 1. Leave empty and it's added wherever it fits at the end |
+| `note` | A short line scrawled at the bottom of its scrap, after its `years` (keep it under about 55 characters). Blank uses `blurb`; galleries don't get one |
 | `sky_x`, `sky_y` | Left over from the round sky; no longer used by the homepage |
 
 ### collections.csv

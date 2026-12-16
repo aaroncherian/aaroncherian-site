@@ -110,6 +110,9 @@
 .stage[data-shape='r'] .pl span { white-space: normal; }
 .stage[data-shape='r'] .pl small { font-weight: 400; font-size: max(10px, calc(var(--u) * 0.85)); white-space: nowrap; opacity: 0.6; margin-left: 0.45em; }
 .stage[data-shape='r'] .pl:hover small { opacity: 1; }
+/* the scrawled line at the bottom of a project's scrap: its years and what it is, in pencil */
+.sn { position: absolute; transform: translate(-50%, -50%) rotate(calc(var(--tilt, 0deg) - 0.6deg)); width: max-content; pointer-events: none; text-align: center; text-wrap: balance;
+  font-family: var(--hand); font-weight: 500; font-size: calc(var(--u) * 1.45); line-height: 1.05; color: rgba(52, 46, 40, 0.82); transition: opacity 0.45s; }
 /* a piece whose picture is still to come: a pencil outline on the paper, not a grey box */
 .stage[data-shape='r'] .fr:has(.ph) { background: transparent; box-shadow: none; }
 .stage[data-shape='r'] .sl:has(> .ph) { background: transparent; outline: 1px dashed var(--pencil); outline-offset: -1px; color: var(--faint, rgba(58, 52, 45, 0.45)); }

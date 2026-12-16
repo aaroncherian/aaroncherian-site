@@ -169,6 +169,11 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
         );
       })}
 
+      {data.projects.filter((pj) => view.notes[pj.id]).map((pj) => {
+        const nt = view.notes[pj.id];
+        return <span class="sn" data-project={pj.id} style={`left:${nt.x.toFixed(2)}%;top:${nt.y.toFixed(2)}%;opacity:${nt.o};--tilt:${nt.r.toFixed(2)}deg;max-width:${nt.mw.toFixed(2)}%`}>{pj.scrawl}</span>;
+      })}
+
       <button type="button" class="scrim" aria-label="Close the plate" data-act="close" hidden></button>
       <button type="button" class="pxs" data-act="close" hidden>Close ✕</button>
       <div class="plate" role="dialog" aria-labelledby="plate-title" hidden>

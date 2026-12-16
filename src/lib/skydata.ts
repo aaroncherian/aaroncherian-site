@@ -57,6 +57,7 @@ export function buildSkyData(content: Content): SkyData {
       paper: p.paper,
       mount: p.mount,
       row: p.row,
+      scrawl: p.type === 'gallery' ? '' : [p.years, p.note || p.blurb].filter(Boolean).join(' · '),
     })),
     collections: content.collections.filter((c) => c.pieces.length).map((c) => ({ id: c.id, name: c.name, members: c.pieces })),
     phoneHeight: phone.height,
