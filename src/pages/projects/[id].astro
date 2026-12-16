@@ -5,6 +5,8 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/story.css';
 import { getContent, resolveMedia, parseRatio } from '../../lib/content';
 import Section from '../../components/story/Section.astro';
+import Para from '../../components/story/Para.astro';
+import { highlightText } from '../../lib/highlight';
 import Figure from '../../components/story/Figure.astro';
 import Figures from '../../components/story/Figures.astro';
 import More from '../../components/story/More.astro';
@@ -63,9 +65,9 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
     <div class="hl">
       <span class="k">{[fm.kicker, `${project.pieces.length} ${project.pieces.length === 1 ? 'piece' : 'pieces'}`, project.years].filter(Boolean).join(' · ')}</span>
       <h1 id="ptitle">{project.name}</h1>
-      {(fm.lede ?? project.blurb) && <p class="lede">{fm.lede ?? project.blurb}</p>}
+      {(fm.lede ?? project.blurb) && <p class="lede" set:html={highlightText(fm.lede ?? project.blurb ?? '')}></p>}
       {fm.role && <p class="role" set:html={fm.role.trim().split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>')}></p>}
-      {fm.intro && <p class="txt">{fm.intro}</p>}
+      {fm.intro && <p class="txt" set:html={highlightText(fm.intro)}></p>}
       {fm.facts.length > 0 && (
         <dl class="facts">{fm.facts.map((f) => <><dt>{f.label}</dt><dd>{f.value}</dd></>)}</dl>
       )}
@@ -82,7 +84,7 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
     </nav>
   )}
 
-  <Content components={{ Section, Figure, Figures, More, Pull, Note, Study, Columns, Column }} />
+  <Content components={{ Section, Figure, Figures, More, Pull, Note, Study, Columns, Column, p: Para }} />
 
   <nav class="nx" aria-label="More projects">
     <a href="/"><small>Back</small><span>← The map</span></a>

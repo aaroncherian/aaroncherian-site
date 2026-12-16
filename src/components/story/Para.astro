@@ -1,0 +1,6 @@
+---
+// Every paragraph on a project page: ==like this== becomes a highlighter mark, as if run over with a marker.
+import { highlight } from '../../lib/highlight';
+const html = highlight(await Astro.slots.render('default'));
+---
+<p set:html={html} />
