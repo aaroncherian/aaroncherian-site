@@ -26,7 +26,7 @@ const piece = fm.piece ? content.piece[fm.piece] : undefined;
 
 // the way back: the piece's section on its project page, else the project page, else the sky
 const backHref = project?.href ? project.href + (piece?.section ? `#${piece.section}` : '') : piece ? `/#${piece.id}` : '/';
-const backLabel = project?.href ? project.name : 'The map';
+const backLabel = project?.href ? project.name : 'Everything';
 const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
 ---
 <Base title={fm.title} description={fm.dek}>
@@ -54,7 +54,7 @@ const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label')
 
   <nav class="nx" aria-label="More">
     <a href={backHref}><small>Back</small><span>← {backLabel}</span></a>
-    {project?.href && <a href="/" class="r"><small>Everything</small><span>The map →</span></a>}
+    {project?.href && <a href="/" class="r"><small>Back to</small><span>Everything →</span></a>}
   </nav>
   <script>
     import '../../scripts/zoom';

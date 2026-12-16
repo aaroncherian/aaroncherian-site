@@ -68,7 +68,7 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
 ---
 <Base title={project.name} description={fm.lede ?? project.blurb}>
   <div class="crumb">
-    <div class="trail"><a href="/">← Back to the map</a></div>
+    <div class="trail"><a href="/">← Back to everything</a></div>
   </div>
 
   <section class="hero" aria-labelledby="ptitle">
@@ -96,7 +96,7 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
   <Content components={{ Section, Figure, Figures, More, Pull, Note, Study, Columns, Column, p: Para }} />
 
   <nav class="nx" aria-label="More projects">
-    <a href="/"><small>Back</small><span>← The map</span></a>
+    <a href="/"><small>Back</small><span>← Everything</span></a>
     {next && next.id !== project.id && <a href={next.href} class="r"><small>Next project</small><span>{next.name} →</span></a>}
   </nav>
   <script>

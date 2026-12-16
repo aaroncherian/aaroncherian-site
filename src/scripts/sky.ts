@@ -152,6 +152,7 @@ export function startSky() {
       plate.style.top = pt.top.toFixed(3) + '%';
       pxs.style.top = pt.ctop.toFixed(3) + '%';
       f('kicker').textContent = pt.kicker;
+      f('kicker').hidden = pt.kicker.trim().toLowerCase() === pt.title.trim().toLowerCase();
       f('title').textContent = pt.title;
       f('note').textContent = pt.setNote;
       f('note').hidden = !pt.setNote;
