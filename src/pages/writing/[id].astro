@@ -33,7 +33,6 @@ const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label')
   <div class="crumb">
     <div class="trail">
       <a href={backHref}>← {backLabel}</a>
-      {fm.kicker && <span>{fm.kicker}{project ? ` · ${project.name}` : ''}</span>}
     </div>
   </div>
 
