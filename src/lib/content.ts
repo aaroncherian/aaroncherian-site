@@ -7,6 +7,7 @@ import path from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { imageSize } from 'image-size';
 import { z } from 'zod';
+import { PAPERS } from './sky/scraps';
 import { CACHE_DIR, circleLoopName, renderedPages, videoLoop, videoStill, type CircleJob } from '../../scripts/lib/stills';
 import { circleFraming } from './framing';
 import { CODE_OF, PRACTICES, type Code, type PracticeId, type ProjectType } from './sky/types';
@@ -90,6 +91,9 @@ export interface Project {
   years?: string;
   blurb?: string;
   sky?: [number, number]; // in % of the sky (x across, y down), if pinned
+  paper: string; // the scrap it sits on in the overview (see PAPERS in src/lib/sky/scraps.ts)
+  mount: 'tape' | 'corners'; // taped in, or held by photo corners
+  row: number; // its row in the overview (0 = wherever it fits)
   pieces: string[]; // visible piece ids, in ring order
   pageFile?: string; // content/pages/<id>.mdx, if it exists
   href: string;
@@ -326,6 +330,9 @@ const ProjectRow = z.object({
   blurb: z.string().default(''),
   sky_x: z.string().default(''),
   sky_y: z.string().default(''),
+  paper: z.string().default(''),
+  mount: z.string().default(''),
+  row: z.string().default(''),
 });
 
 const CollectionRow = z.object({
@@ -394,6 +401,12 @@ export function loadContent(): Content {
       if (Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 100 && y >= 0 && y <= 100) sky = [x, y];
       else issues.push({ level: 'error', file: 'projects.csv', line, message: `sky_x / sky_y should be numbers from 0 to 100 (got "${v.sky_x}", "${v.sky_y}").` });
     }
+    const paper = (v.paper || 'plain').toLowerCase();
+    if (!(PAPERS as string[]).includes(paper)) issues.push({ level: 'warning', file: 'projects.csv', line, message: `paper "${v.paper}" should be one of ${PAPERS.join(', ')}; using plain.` });
+    const mount = (v.mount || 'tape').toLowerCase();
+    if (mount !== 'tape' && mount !== 'corners') issues.push({ level: 'warning', file: 'projects.csv', line, message: `mount "${v.mount}" should be tape or corners; using tape.` });
+    const rowNum = v.row ? Number(v.row) : 0;
+    if (v.row && !(Number.isInteger(rowNum) && rowNum > 0)) issues.push({ level: 'warning', file: 'projects.csv', line, message: `row "${v.row}" should be a whole number from 1 up; it'll be placed wherever it fits.` });
     const mdx = ['mdx', 'md'].map((e) => path.join(PAGES_DIR, `${v.id}.${e}`)).find((f) => fs.existsSync(f));
     if (type === 'story' && !mdx) {
       issues.push({ level: 'warning', file: 'projects.csv', line, message: `"${v.id}" is a story project but content/pages/${v.id}.mdx doesn't exist yet, so it has no page.` });
@@ -406,6 +419,9 @@ export function loadContent(): Content {
       years: v.years || undefined,
       blurb: v.blurb || undefined,
       sky,
+      paper: (PAPERS as string[]).includes(paper) ? paper : 'plain',
+      mount: mount === 'corners' ? 'corners' : 'tape',
+      row: Number.isInteger(rowNum) && rowNum > 0 ? rowNum : 0,
       pieces: [],
       pageFile: mdx,
       href: type === 'story' && mdx ? `/projects/${v.id}/` : '',
@@ -562,7 +578,7 @@ export function loadContent(): Content {
   }
   for (const p of projects) {
     if (!p.pieces.length) issues.push({ level: 'warning', file: 'projects.csv', line: p.line, message: `"${p.id}" has no pieces, so it won't appear in the sky.` });
-    if (!p.sky && p.pieces.length) issues.push({ level: 'todo', file: 'projects.csv', line: p.line, message: `"${p.id}" has no sky_x / sky_y, so it's placed automatically. Run \`npm run layout\` to pin it.` });
+    if (!p.row && p.pieces.length) issues.push({ level: 'todo', file: 'projects.csv', line: p.line, message: `"${p.id}" has no row, so it's added wherever it fits at the end of the page.` });
   }
   for (const c of collections) {
     if (!c.pieces.length) issues.push({ level: 'warning', file: 'collections.csv', line: c.line, message: `"${c.id}" has no pieces yet.` });

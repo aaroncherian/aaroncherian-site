@@ -36,6 +36,8 @@ export function startSky() {
   stage.querySelectorAll<HTMLElement>('.orb').forEach((el) => orbs.set(el.dataset.project!, el));
   const labels = new Map<string, HTMLElement>();
   stage.querySelectorAll<HTMLElement>('.pl').forEach((el) => labels.set(el.dataset.project!, el));
+  const scraps = new Map<string, HTMLElement>();
+  stage.querySelectorAll<HTMLElement>('.scrap').forEach((el) => scraps.set(el.dataset.project!, el));
   const here = $('.here')!, sheet = $('.sheet')!, scrim = $('.scrim')!, pxs = $('.pxs')!, plate = $('.plate')!;
   const lines: HTMLElement[] = [];
   const f = (name: string) => plate.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
@@ -94,7 +96,17 @@ export function startSky() {
     }
     for (const [id, el] of labels) {
       const l = v.labels[id];
-      if (l) place(el, l);
+      if (!l) continue;
+      place(el, l);
+      el.style.setProperty('--tilt', `${(l.r ?? 0).toFixed(2)}deg`);
+      el.style.maxWidth = l.mw !== undefined ? `${l.mw.toFixed(2)}%` : '';
+    }
+    for (const [id, el] of scraps) {
+      const sc = v.scraps[id];
+      if (!sc) continue;
+      place(el, sc, false);
+      el.style.height = `${sc.h.toFixed(3)}%`;
+      el.style.setProperty('--tilt', `${sc.r.toFixed(2)}deg`);
     }
     while (lines.length < v.lines.length) {
       const el = document.createElement('div');

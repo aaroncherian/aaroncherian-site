@@ -2,7 +2,7 @@
    Positions come from src/scripts/sky.ts; this file only says how things look. */
 
 .body { margin: 20px 0 40px; }
-.stage { position: relative; width: 100%; aspect-ratio: 16 / 10; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 10; container-type: inline-size; --u: 1cqw; }
 
 /* the map is drawn by hand: each project's ring in pencil, a little uneven (the #pencil filter is in index.astro) */
 .orb { position: absolute; transform: translate(-50%, -50%); aspect-ratio: 1 / 1; border: 1.4px solid var(--pencil); border-radius: 50%; pointer-events: none; transition: opacity 0.4s; filter: url(#pencil); }
@@ -58,13 +58,53 @@
   .stage[data-mode='grid'] .pc:hover .cap,
   .stage[data-mode='plate'] .pc:not([data-on='1']):hover .cap { opacity: 1 !important; }
   .stage[data-mode='sky'] .pc { transition: left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.3s ease, opacity 0.45s; }
-  .stage[data-mode='sky'] .pc:hover { width: 12% !important; z-index: 6; }
+  .stage[data-mode='sky'] .pc:hover { z-index: 6; }
+  .stage[data-shape='r'] .pc { transition: left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s, transform 0.25s ease; }
+  .stage[data-shape='r'] .pc:hover { transform: translate(-50%, -50%) scale(1.3); }
   .stage[data-mode='plate'] .pc:not([data-on='1']):hover { z-index: 9; }
   .stage[data-mode='sky'] .pc:hover .fr,
   .stage[data-mode='const'] .pc:hover .fr { border-radius: 3px; padding: 3%; }
   .stage[data-mode='sky'] .pc:hover .sl,
   .stage[data-mode='const'] .pc:hover .sl { border-radius: 0; aspect-ratio: var(--r) !important; }
 }
+
+/* ---------- the notebook page: each project on its own scrap, pieces at their true shapes ---------- */
+.scrap { position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt, 0deg)); pointer-events: none; transition: opacity 0.45s;
+  filter: drop-shadow(0 calc(var(--u) * 0.08) calc(var(--u) * 0.1) rgba(70, 52, 28, 0.22)) drop-shadow(0 calc(var(--u) * 0.4) calc(var(--u) * 0.5) rgba(70, 52, 28, 0.16)); }
+.scrap .paper { position: absolute; inset: 0; background: var(--pp, #fdfbf6); }
+.p-plain { --pp: #fdfbf6; }
+.p-stock { --pp: #efe6da; }
+.p-card { --pp: #fdfcf8; }
+.p-card-warm { --pp: #f6f1e5; }
+.p-card-grey { --pp: #ecebe5; }
+.p-kraft .paper { background: radial-gradient(rgba(110, 80, 40, 0.28) 0.6px, transparent 0.9px) 0 0 / calc(var(--u) * 0.55) calc(var(--u) * 0.55), radial-gradient(rgba(110, 80, 40, 0.2) 0.5px, transparent 0.8px) calc(var(--u) * 0.2) calc(var(--u) * 0.3) / calc(var(--u) * 0.9) calc(var(--u) * 0.9), #d8c09a; }
+.p-ruled .paper { background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--u) * 1.5 - 1px), rgba(80, 120, 190, 0.34) calc(var(--u) * 1.5 - 1px) calc(var(--u) * 1.5)) 0 calc(var(--u) * 3) / 100% calc(100% - var(--u) * 3) no-repeat, #f4f7fa; }
+.p-legal .paper { background: linear-gradient(to right, transparent calc(var(--u) * 1.2), rgba(200, 70, 60, 0.45) calc(var(--u) * 1.2), rgba(200, 70, 60, 0.45) calc(var(--u) * 1.2 + 1px), transparent calc(var(--u) * 1.2 + 1px)), repeating-linear-gradient(to bottom, transparent 0 calc(var(--u) * 1.5 - 1px), rgba(80, 120, 190, 0.3) calc(var(--u) * 1.5 - 1px) calc(var(--u) * 1.5)) 0 calc(var(--u) * 3) / 100% calc(100% - var(--u) * 3) no-repeat, #f8f0c4; }
+.p-graph .paper { background:
+  linear-gradient(rgba(64, 96, 150, 0.28) 1px, transparent 1px) 0 0 / calc(var(--u) * 6.5) calc(var(--u) * 6.5),
+  linear-gradient(90deg, rgba(64, 96, 150, 0.28) 1px, transparent 1px) 0 0 / calc(var(--u) * 6.5) calc(var(--u) * 6.5),
+  linear-gradient(rgba(64, 96, 150, 0.16) 1px, transparent 1px) 0 0 / calc(var(--u) * 1.3) calc(var(--u) * 1.3),
+  linear-gradient(90deg, rgba(64, 96, 150, 0.16) 1px, transparent 1px) 0 0 / calc(var(--u) * 1.3) calc(var(--u) * 1.3), #fbfaf7; }
+/* tape across the top edge */
+.scrap .tp { position: absolute; top: calc(var(--u) * -0.7); width: calc(var(--u) * 4.2); height: calc(var(--u) * 1.4); margin-left: calc(var(--u) * -2.1); background: var(--tape); clip-path: var(--tape-tear); transform: rotate(var(--ta, 0deg)); }
+/* black paper photo corners */
+.scrap .cn { position: absolute; width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #1d1c1a; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.scrap .cn.tl { left: calc(var(--u) * -0.35); top: calc(var(--u) * -0.35); }
+.scrap .cn.tr { right: calc(var(--u) * -0.35); top: calc(var(--u) * -0.35); transform: rotate(90deg); }
+.scrap .cn.br { right: calc(var(--u) * -0.35); bottom: calc(var(--u) * -0.35); transform: rotate(180deg); }
+.scrap .cn.bl { left: calc(var(--u) * -0.35); bottom: calc(var(--u) * -0.35); transform: rotate(270deg); }
+/* the pieces: prints at their own proportions, no tape of their own (the scrap is taped) */
+.stage[data-shape='r'] .fr { border-radius: 1.5px; padding: 4%; box-shadow: 0 1px 1px rgba(70, 52, 28, 0.12), 0 4px 9px -5px rgba(70, 52, 28, 0.4); }
+.stage[data-shape='r'] .fr::after { display: none; }
+.stage[data-shape='r'] .sl { border-radius: 0.5px; aspect-ratio: var(--ar, 1); }
+.stage[data-shape='r'] .sl > :is(img, video.lp) { object-position: 50% 50%; transform: none; }
+.stage[data-shape='r'] .sl.cl > video.lp { display: block; }
+.stage[data-shape='r'] .sl > video.lpc { display: none; }
+.stage[data-shape='r'] .dt { bottom: 7%; }
+/* the name, written in bold on its scrap */
+.stage[data-shape='r'] .pl { transform: translate(0, -50%) rotate(var(--tilt, 0deg)); transform-origin: 0 50%; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; column-gap: 0.6em; row-gap: 0; min-height: 0; text-align: left; font-weight: 700; font-size: calc(var(--u) * 1.5); line-height: 1.02; }
+.stage[data-shape='r'] .pl span { white-space: normal; text-wrap: balance; }
+.stage[data-shape='r'] .pl small { font-weight: 400; font-size: max(9px, calc(var(--u) * 0.7)); white-space: nowrap; }
 
 /* project grid (squares with captions) */
 .stage[data-shape='sq'] .fr { border-radius: 2px; padding: 3%; }
@@ -122,7 +162,8 @@
 /* ---------- phone ---------- */
 @media (max-width: 720px) {
   .body { margin: 14px 0 28px; }
-  .stage { aspect-ratio: 100 / 258.5; }
+  .stage { aspect-ratio: 100 / 258.5; --u: 3.1cqw; }
+  .stage[data-shape='r'] .pl { font-size: calc(var(--u) * 1.5); }
   .pc { z-index: 2; }
   .sl { font-size: 7px; letter-spacing: 0.08em; }
   .dt { bottom: 10%; }

@@ -2,8 +2,9 @@
 // A straight port of the L4 design's layout logic, driven by the content data.
 
 import { regionName, NAME_OF_CODE, type Box, type Code, type PieceView, type PlateView, type SkyData, type SkyState, type View } from './types';
-import { DESK_D0, DESK_H, deskRadius } from './place';
+import { DESK_D0, DESK_H } from './place';
 import { layoutSet } from './set';
+import { scrapsDesktop } from './scraps';
 
 const D0 = DESK_D0, CAP = 5.4, CAPD = 4, GAP = 1.6, LH = 3.6;
 
@@ -159,9 +160,14 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
   const { sel, plate } = state;
   const byId = Object.fromEntries(data.pieces.map((p) => [p.id, p]));
   const ids = data.pieces.map((p) => p.id);
-  const { T, G } = rings(data, 'desktop', deskRadius, D0, 2.4);
+  // the overview: every project on its own scrap, pieces at their true shapes
+  const S = scrapsDesktop(data, Object.fromEntries(data.pieces.map((p) => [p.id, p.ratio])), H);
+  const T: Record<string, [number, number]> = Object.fromEntries(ids.map((k) => [k, [S.pieces[k].x, S.pieces[k].y]]));
   const { M, mode } = selection(data, state);
-  const shape = mode === 'grid' && !plate ? 'sq' : 'c';
+  const shape = mode === 'grid' && !plate ? 'sq' : plate ? 'c' : 'r';
+  // a collection or practice keeps the page as it is and fades whatever isn't in it
+  const inM = new Set(M ?? []);
+  const FADE = 0.14;
 
   // project grid
   const GR: Record<string, [number, number, number]> = {};
@@ -189,32 +195,9 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
     });
   }
 
-  // constellation
   const CS: Record<string, [number, number, number]> = {};
   const lines: View['lines'] = [];
-  let lab = false;
-  if (mode === 'const' && M && M.length && sel) {
-    const n = M.length;
-    const d = n <= 4 ? 14 : n <= 6 ? 12 : n <= 10 ? 10 : Math.max(6.5, Math.min(9.5, Math.sqrt((92 * (H - 5)) / n) * 0.52));
-    lab = n <= 10;
-    const bw = lab ? Math.max(d, 14) : d, lh = lab ? LH : 0;
-    const salt = sel.id.length + (sel.k === 'practice' ? 7 : 0);
-    const fw = Math.min(92, 44 + 8 * n), fh = Math.min(H - 5, 30 + 4.5 * n);
-    const fx = 50 - fw / 2, fy = H / 2 - fh / 2;
-    const lo: [number, number] = [Math.max(2 + bw / 2, fx + d / 2), Math.max(2 + d / 2, fy + d / 2)];
-    const hi: [number, number] = [Math.min(98 - bw / 2, fx + fw - d / 2), Math.min(H - 2 - d / 2 - lh, fy + fh - d / 2 - lh)];
-    const sp = Math.sqrt((fw * fh) / n) * 0.82;
-    const pts = constellation(M, salt, { lo, hi, sp, bw, d, lh, pad: 2, push: 0.35, iters: 220 });
-    const bx0 = Math.min(...pts.map((p) => p[0])) - bw / 2, bx1 = Math.max(...pts.map((p) => p[0])) + bw / 2;
-    const by0 = Math.min(...pts.map((p) => p[1])) - d / 2, by1 = Math.max(...pts.map((p) => p[1])) + d / 2 + lh;
-    const sx = 50 - (bx0 + bx1) / 2, sy = H / 2 - (by0 + by1) / 2;
-    for (const p of pts) { p[0] += sx; p[1] += sy; }
-    M.forEach((k, i) => { CS[k] = [pts[i][0], pts[i][1], d]; });
-    for (const { a, b } of tree(pts)) {
-      const dx = b[0] - a[0], dy = b[1] - a[1];
-      lines.push({ x: a[0], y: a[1] * A, w: Math.hypot(dx, dy), a: Math.atan2(dy, dx), o: plate ? 0 : 1 });
-    }
-  }
+  const lab = false;
 
   const pos = (x: number, y: number, w: number, o: number): Box => ({ x, y: y * A, w, o });
   const pieces: Record<string, PieceView> = {};
@@ -222,7 +205,7 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
     let b: Box;
     if (GR[k]) b = pos(GR[k][0], GR[k][1], GR[k][2], 1);
     else if (CS[k]) b = pos(CS[k][0], CS[k][1], CS[k][2], 1);
-    else b = pos(T[k][0], T[k][1], D0, M ? 0 : 1);
+    else b = pos(T[k][0], T[k][1], S.pieces[k].w, !M ? 1 : mode === 'const' ? (inM.has(k) ? 1 : FADE) : 0);
     pieces[k] = { ...b, cap: GR[k] || (CS[k] && lab) ? 1 : 0, on: false };
   }
 
@@ -261,10 +244,13 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
 
   const orbs: View['orbs'] = {};
   const labels: View['labels'] = {};
+  const scraps: View['scraps'] = {};
   for (const p of data.projects) {
-    const g = G[p.id];
-    if (g.n > 1) orbs[p.id] = { x: g.cx, y: g.cy * A, w: 2 * g.R, d: 2 * g.R, o: sel || plate ? 0 : 1 };
-    labels[p.id] = { x: g.cx, y: g.ly * A, o: sel || plate ? 0 : 1 };
+    const has = mode === 'const' ? p.members.some((k) => inM.has(k)) : true;
+    const show = plate || mode === 'grid' ? 0 : mode === 'const' ? (has ? 1 : 0.3) : 1;
+    const l = S.labels[p.id], sc = S.scraps[p.id];
+    labels[p.id] = { x: l.x, y: l.y * A, o: show, r: l.r, mw: l.mw };
+    scraps[p.id] = { x: sc.x, y: sc.y * A, w: sc.w, h: sc.h * A, r: sc.r, o: show };
   }
 
   const { title, sub } = titleFor(data, state, M);
@@ -278,6 +264,7 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
     extras,
     orbs,
     labels,
+    scraps,
     lines,
     here,
     sheet: { top: 0, h: 0, o: 0 },

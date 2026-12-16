@@ -2,9 +2,10 @@
 // A port of the L4 phone design's layout logic.
 
 import type { Box, PieceView, SkyData, SkyState, View } from './types';
-import { PHONE_D0, phoneRadius } from './place';
+import { PHONE_D0 } from './place';
 import { layoutSet } from './set';
-import { constellation, plateInfo, rings, selection, titleFor, tree } from './desktop';
+import { plateInfo, selection, titleFor } from './desktop';
+import { scrapsPhone } from './scraps';
 
 const D0 = PHONE_D0;
 const fk = (r: number) => 0.968 / r + 0.032;
@@ -14,9 +15,13 @@ export function computePhone(data: SkyData, state: SkyState): View {
   const { sel, plate } = state;
   const byId = Object.fromEntries(data.pieces.map((p) => [p.id, p]));
   const ids = data.pieces.map((p) => p.id);
-  const { T, G } = rings(data, 'phone', phoneRadius, D0, 6);
+  // the overview: one scrap under another, pieces at their true shapes
+  const S = scrapsPhone(data, Object.fromEntries(data.pieces.map((p) => [p.id, p.ratio])));
+  const T: Record<string, [number, number]> = Object.fromEntries(ids.map((k) => [k, [S.pieces[k].x, S.pieces[k].y]]));
   const { M, mode } = selection(data, state);
-  const shape = mode === 'grid' && !plate ? 'sq' : 'c';
+  const shape = mode === 'grid' && !plate ? 'sq' : plate ? 'c' : 'r';
+  const inM = new Set(M ?? []);
+  const FADE = 0.14;
 
   // project grid: 2 columns, 3 when it gets long
   const GR: Record<string, [number, number, number]> = {};
@@ -30,28 +35,10 @@ export function computePhone(data: SkyData, state: SkyState): View {
     });
   }
 
-  // constellation, stacked down the page
+  // a collection or practice keeps the page as it is and fades whatever isn't in it
   const CS: Record<string, [number, number, number]> = {};
   const lineUnits: { x: number; yu: number; w: number; a: number; o: number }[] = [];
-  let lab = false;
-  if (mode === 'const' && M && M.length && sel) {
-    const n = M.length;
-    lab = n <= 10;
-    const d = n <= 4 ? 28 : n <= 6 ? 24 : n <= 10 ? 21 : 15;
-    const bw = lab ? Math.max(d, 36) : d, lh = lab ? 11 : 0;
-    const salt = sel.id.length + (sel.k === 'practice' ? 7 : 0);
-    const fh = Math.min(H - 6, lab ? 30 + n * 30 : 30 + n * 7.6);
-    const lo: [number, number] = [2 + bw / 2, 3 + d / 2], hi: [number, number] = [98 - bw / 2, 3 + fh - d / 2 - lh];
-    const sp = Math.sqrt((96 * fh) / n) * 0.8;
-    const pts = constellation(M, salt, { lo, hi, sp, bw, d, lh, pad: 3, push: 0.3, iters: 240, stack: true });
-    const by0 = Math.min(...pts.map((p) => p[1])) - d / 2;
-    for (const p of pts) p[1] += 3 - by0;
-    M.forEach((k, i) => { CS[k] = [pts[i][0], pts[i][1], d]; });
-    for (const { a, b } of tree(pts)) {
-      const dx = b[0] - a[0], dy = b[1] - a[1];
-      lineUnits.push({ x: a[0], yu: a[1], w: Math.hypot(dx, dy), a: Math.atan2(dy, dx), o: plate ? 0 : 1 });
-    }
-  }
+  const lab = false;
 
   type U = { x: number; yu: number; w: number; o: number };
   const P: Record<string, U & { cap: number; on: boolean }> = {};
@@ -59,13 +46,12 @@ export function computePhone(data: SkyData, state: SkyState): View {
     let b: U;
     if (GR[k]) b = { x: GR[k][0], yu: GR[k][1], w: GR[k][2], o: 1 };
     else if (CS[k]) b = { x: CS[k][0], yu: CS[k][1], w: CS[k][2], o: 1 };
-    else b = { x: T[k][0], yu: T[k][1], w: D0, o: M ? 0 : 1 };
+    else b = { x: T[k][0], yu: T[k][1], w: S.pieces[k].w, o: !M ? 1 : mode === 'const' ? (inM.has(k) ? 1 : FADE) : 0 };
     P[k] = { ...b, cap: GR[k] || (CS[k] && lab) ? 1 : 0, on: false };
   }
 
   let hs = H;
   if (mode === 'grid' && M && M.length) hs = Math.max(...M.map((k) => GR[k][1] + GR[k][2] / 2 + 12.3)) + 5;
-  if (mode === 'const' && M && M.length) hs = Math.max(...M.map((k) => CS[k][1] + CS[k][2] / 2 + (lab ? 12 : 0))) + 5;
 
   const X: Record<string, U> = {};
   for (const p of data.pieces) for (let j = 1; j < p.setCount; j++) X[`${p.id}:${j}`] = { x: 50, yu: 10, w: 30, o: 0 };
@@ -123,10 +109,13 @@ export function computePhone(data: SkyData, state: SkyState): View {
 
   const orbs: View['orbs'] = {};
   const labels: View['labels'] = {};
+  const scraps: View['scraps'] = {};
   for (const p of data.projects) {
-    const g = G[p.id];
-    if (g.n > 1) orbs[p.id] = { x: g.cx, y: g.cy * A, w: 2 * g.R, d: 2 * g.R, o: sel || plate ? 0 : 1 };
-    labels[p.id] = { x: g.cx, y: g.ly * A, o: sel || plate ? 0 : 1 };
+    const has = mode === 'const' ? p.members.some((k) => inM.has(k)) : true;
+    const show = plate || mode === 'grid' ? 0 : mode === 'const' ? (has ? 1 : 0.3) : 1;
+    const l = S.labels[p.id], sc = S.scraps[p.id];
+    labels[p.id] = { x: l.x, y: l.y * A, o: show, r: l.r, mw: l.mw };
+    scraps[p.id] = { x: sc.x, y: sc.y * A, w: sc.w, h: sc.h * A, r: sc.r, o: show };
   }
 
   const { title, sub } = titleFor(data, state, M);
@@ -140,6 +129,7 @@ export function computePhone(data: SkyData, state: SkyState): View {
     extras,
     orbs,
     labels,
+    scraps,
     lines: lineUnits.map((l) => ({ x: l.x, y: l.yu * A, w: l.w, a: l.a, o: l.o })),
     here: toBox(here),
     sheet: { top: sh.tu * A, h: sh.hu * A, o: sh.o },

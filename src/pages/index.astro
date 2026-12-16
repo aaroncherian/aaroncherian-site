@@ -8,6 +8,8 @@ import { buildSkyData } from '../lib/skydata';
 import { computeDesktop } from '../lib/sky/desktop';
 import { circleFraming, fileUrl, kindLabel, show } from '../lib/media';
 import { PRACTICES, regionName } from '../lib/sky/types';
+import { drawRatio, hash01 } from '../lib/sky/scraps';
+import { DESK_H } from '../lib/sky/place';
 
 const content = getContent();
 const errors = content.issues.filter((i) => i.level === 'error');
@@ -35,6 +37,25 @@ const projectName = Object.fromEntries(content.projects.map((p) => [p.id, p.name
 const pos = (b: { x: number; y: number; w: number; o: number }) =>
   `left:${b.x.toFixed(2)}%;top:${b.y.toFixed(2)}%;width:${b.w.toFixed(2)}%;opacity:${b.o};pointer-events:${b.o ? 'auto' : 'none'}`;
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
+
+// each scrap: torn along one edge (cards are cut clean), and held on by tape or photo corners
+const tear = (id: string, w: number, h: number) => {
+  const side = Math.floor(hash01(id, 6) * 4), n = 34, out: string[] = [];
+  const jag = (k: number) => (k === 0 || k === n ? 0 : (hash01(id, 100 + k) - 0.5) * 0.6);
+  const ax = (0.3 / w) * 100, ay = (0.3 / h) * 100; // how deep the tear bites, as % of each side
+  const pt = (x: number, y: number) => out.push(`${x.toFixed(2)}% ${y.toFixed(2)}%`);
+  pt(0, 0);
+  if (side === 0) for (let k = 1; k < n; k++) pt((k / n) * 100, ay + jag(k) * ay * 2);
+  pt(100, 0);
+  if (side === 1) for (let k = 1; k < n; k++) pt(100 - ax - jag(k) * ax * 2, (k / n) * 100);
+  pt(100, 100);
+  if (side === 2) for (let k = 1; k < n; k++) pt(100 - (k / n) * 100, 100 - ay - jag(k) * ay * 2);
+  pt(0, 100);
+  if (side === 3) for (let k = 1; k < n; k++) pt(ax + jag(k) * ax * 2, 100 - (k / n) * 100);
+  return `clip-path:polygon(${out.join(',')})`;
+};
+const tapes = (id: string, w: number) =>
+  (w > 22 ? [[9, -26], [91, 24]] : [[30 + hash01(id, 7) * 40, (hash01(id, 8) - 0.5) * 16]]).map(([x, a]) => `left:${x.toFixed(1)}%;--ta:${a.toFixed(1)}deg`);
 const total = content.pieces.length;
 
 // the focus and zoom columns: where each circle on the sky is centred, and how close in it is
@@ -88,15 +109,24 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
   </div>
 
   <div class="body">
-    <div class="stage" id="sky" data-mode="sky" data-shape="c" data-dense="false">
+    <div class="stage" id="sky" data-mode="sky" data-shape="r" data-dense="false">
       <div class="sheet" style="opacity:0"></div>
-      {data.projects.filter((p) => view.orbs[p.id]).map((p) => {
-        const o = view.orbs[p.id];
-        return <div class="orb" data-project={p.id} style={`left:${o.x.toFixed(2)}%;top:${o.y.toFixed(2)}%;width:${o.d.toFixed(2)}%;opacity:${o.o}`}></div>;
+      {data.projects.map((pj) => {
+        const sc = view.scraps[pj.id];
+        const st = `left:${sc.x.toFixed(2)}%;top:${sc.y.toFixed(2)}%;width:${sc.w.toFixed(2)}%;height:${sc.h.toFixed(2)}%;opacity:${sc.o};--tilt:${sc.r.toFixed(2)}deg`;
+        const hu = (sc.h / 100) * DESK_H;
+        return (
+          <div class={`scrap p-${pj.paper} m-${pj.mount}`} data-project={pj.id} aria-hidden="true" style={st}>
+            <div class="paper" style={pj.mount === 'tape' ? tear(pj.id, sc.w, hu) : ''}></div>
+            {pj.mount === 'corners'
+              ? ['tl', 'tr', 'br', 'bl'].map((c) => <i class={`cn ${c}`}></i>)
+              : tapes(pj.id, sc.w).map((t) => <i class="tp" style={t}></i>)}
+          </div>
+        );
       })}
 
       {shown.map(({ p, main, circle }) => (
-        <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)}${framing(p, main.ratio)}`}>
+        <a href={`#${p.id}`} class="pc" data-id={p.id} data-on="0" style={`${pos(view.pieces[p.id])};--r:${main.ratio.toFixed(4)};--ar:${drawRatio(p.ratio).toFixed(4)}${framing(p, main.ratio)}`}>
           <div class="fr">
             <div class={`sl${main.video ? ' v' : ''}${circle ? ' cl' : ''}`}>
               {main.img ? (
@@ -131,12 +161,12 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
 
       {data.projects.map((pj) => {
         const l = view.labels[pj.id];
-        const st = `left:${l.x.toFixed(2)}%;top:${l.y.toFixed(2)}%;opacity:${l.o}`;
-        const n = pj.members.length;
+        const st = `left:${l.x.toFixed(2)}%;top:${l.y.toFixed(2)}%;opacity:${l.o};--tilt:${(l.r ?? 0).toFixed(2)}deg${l.mw !== undefined ? `;max-width:${l.mw.toFixed(2)}%` : ''}`;
+        const name = pj.label.replace(/\n/g, ' ');
         return pj.href ? (
-          <a class="pl" href={pj.href} data-project={pj.id} style={st}><span>{pj.label}</span><small>{n} · page →</small></a>
+          <a class="pl" href={pj.href} data-project={pj.id} style={st}><span>{name}</span><small>page →</small></a>
         ) : (
-          <button type="button" class="pl" data-project={pj.id} style={st}><span>{pj.label}</span><small>{n}</small></button>
+          <button type="button" class="pl" data-project={pj.id} style={st}><span>{name}</span></button>
         );
       })}
 

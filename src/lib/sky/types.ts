@@ -47,6 +47,9 @@ export interface SkyProject {
   members: string[]; // piece ids, in ring order
   sky: [number, number]; // desktop centre, in sky units: x 0–100, y 0–62.5
   phone: [number, number]; // phone centre: x 0–100, y in the same units (the phone sky is as tall as it needs to be)
+  paper: string; // what its scrap is: plain, stock, kraft, ruled, legal, graph, card, card-warm, card-grey
+  mount: 'tape' | 'corners'; // taped into the notebook, or held by photo corners
+  row: number; // which row of the page it sits in (0 = wherever it fits)
 }
 
 export interface SkyCollection {
@@ -107,13 +110,14 @@ export interface PlateView {
 export interface View {
   device: 'desktop' | 'phone';
   mode: 'sky' | 'const' | 'grid' | 'plate';
-  shape: 'sq' | 'c';
+  shape: 'sq' | 'c' | 'r'; // squares (a project's grid), circles, or each piece at its real shape (the notebook page)
   dense: boolean;
   aspect: number; // stage height / width
   pieces: Record<string, PieceView>;
   extras: Record<string, Box>; // key "pieceId:1", "pieceId:2" …
   orbs: Record<string, Box & { d: number }>;
-  labels: Record<string, { x: number; y: number; o: number }>;
+  labels: Record<string, { x: number; y: number; o: number; r?: number; mw?: number }>; // r: tilt (deg); mw: widest it may get (% of width)
+  scraps: Record<string, { x: number; y: number; w: number; h: number; r: number; o: number }>; // centre and size in %, tilt in deg
   lines: { x: number; y: number; w: number; a: number; o: number }[];
   here: Box;
   sheet: { top: number; h: number; o: number };

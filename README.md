@@ -7,7 +7,7 @@ The site: a first look at six pieces, then a sky with every project as a ring of
 ```
 content/
   pieces.csv        every piece: title, project, practices, collections, media…
-  projects.csv      every project: name, kind, where it sits on the sky
+  projects.csv      every project: name, kind, its scrap of paper and its row on the page
   collections.csv   the filters across projects (Design graphics, Explainers…)
   site.json         your name, tagline, email, links, bio
   pages/            one .mdx file per story project (freemocap.mdx, orpheus.mdx)
@@ -88,7 +88,7 @@ The order of the rows matters: a project's pieces go round its ring in the order
 
 ### projects.csv
 
-The order of the rows is also the order of the projects down the phone sky.
+Projects sit on the homepage in the rows given by `row`, left to right in the order of the sheet; the phone stacks them in the same reading order.
 
 | Column | What to put |
 | --- | --- |
@@ -97,7 +97,10 @@ The order of the rows is also the order of the projects down the phone sky.
 | `label` | The name on the sky, with `\|` for a line break (`Small\|builds`). Defaults to `name` |
 | `type` | `story` (has its own page, from `content/pages/<id>.mdx`), `gallery` (opens as a grid on the sky) or `plain` (opens as a grid, "page to come") |
 | `years`, `blurb` | Optional; shown on its page |
-| `sky_x`, `sky_y` | Where its centre sits on the desktop sky, in % across and down. Leave empty and run `npm run layout` |
+| `paper` | The scrap it sits on: `plain`, `stock`, `kraft`, `ruled`, `legal`, `graph`, or a card: `card`, `card-warm`, `card-grey`. Defaults to `plain` |
+| `mount` | `tape` (taped in, torn along one edge) or `corners` (a clean card held by black photo corners; used for the art). Defaults to `tape` |
+| `row` | Which row of the homepage it sits in, from 1. Leave empty and it's added wherever it fits at the end |
+| `sky_x`, `sky_y` | Left over from the round sky; no longer used by the homepage |
 
 ### collections.csv
 
@@ -201,13 +204,14 @@ Figures sit on a white plate, so drawings made on white paper read as drawn (add
 
 ## The sky
 
-* Desktop positions are saved in `projects.csv`. A new project with no position is placed in the roomiest free spot; `npm run layout` saves that spot and nudges apart anything crowded.
-* The phone sky is always laid out automatically, top to bottom in `projects.csv` order.
-* Each ring grows with its number of pieces; collections and practices open as constellations; plates open sets as grids.
+* The homepage is a notebook page: each project's pieces sit together on their own scrap (`paper`, `mount`), shown at their true shapes with every piece given the same area, so tall ones don't shrink. The layout is in `src/lib/sky/scraps.ts`.
+* Rows come from the `row` column; scraps in a row are spread across the page, nudged and tilted a little (always the same way, worked out from each project's id), and kept from covering each other.
+* The phone stacks the scraps one under another.
+* Picking a collection or practice fades everything outside it; clicking a name opens the project as a grid; plates open sets as grids.
 
 ## Look and feel
 
-Colours and fonts are variables at the top of `src/styles/site.css` (this branch's theme is the notebook: graph paper, ink, and every picture mounted on a card and taped in). The tape and card shadow are variables there too (`--tape`, `--tape-tear`, `--mount-shadow`); the hand-drawn wobble on the map's rings is the `#pencil` filter at the bottom of `src/pages/index.astro`. The sky's styling is in `src/styles/sky.css`, project pages in `src/styles/story.css`.
+Colours and fonts are variables at the top of `src/styles/site.css` (this branch's theme is the notebook: graph paper, ink, and every picture mounted on a card and taped in). The tape and card shadow are variables there too (`--tape`, `--tape-tear`, `--mount-shadow`); the papers, tape and photo corners of the homepage scraps are in `src/styles/sky.css` (look for "the notebook page"). The sky's styling is in `src/styles/sky.css`, project pages in `src/styles/story.css`.
 
 ## Putting it online
 
