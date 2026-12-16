@@ -60,7 +60,7 @@
   .stage[data-mode='sky'] .pc { transition: left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.3s ease, opacity 0.45s; }
   .stage[data-mode='sky'] .pc:hover { z-index: 6; }
   .stage[data-shape='r'] .pc { transition: left 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), top 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s, transform 0.25s ease; }
-  .stage[data-shape='r'] .pc:hover { transform: translate(-50%, -50%) scale(1.3); }
+  .stage[data-shape='r'] .pc:not([data-on='1']):hover { transform: translate(-50%, -50%) scale(1.3); }
   .stage[data-mode='plate'] .pc:not([data-on='1']):hover { z-index: 9; }
   .stage[data-mode='sky'] .pc:hover .fr,
   .stage[data-mode='const'] .pc:hover .fr { border-radius: 3px; padding: 3%; }
@@ -97,11 +97,13 @@
 /* the pieces: prints at their own proportions, no tape of their own (the scrap is taped) */
 .stage[data-shape='r'] .fr { border-radius: 1.5px; padding: 4%; box-shadow: 0 1px 1px rgba(70, 52, 28, 0.12), 0 4px 9px -5px rgba(70, 52, 28, 0.4); }
 .stage[data-shape='r'] .fr::after { display: none; }
+.stage[data-shape='r'] .pc[data-on='1'] .fr::after { display: block; }
 .stage[data-shape='r'] .sl { border-radius: 0.5px; aspect-ratio: var(--ar, 1); }
 .stage[data-shape='r'] .sl > :is(img, video.lp) { object-position: 50% 50%; transform: none; }
 .stage[data-shape='r'] .sl.cl > video.lp { display: block; }
 .stage[data-shape='r'] .sl > video.lpc { display: none; }
 .stage[data-shape='r'] .dt { bottom: 7%; }
+.stage[data-shape='r'] .here { border-radius: 4px; }
 /* the name, written in bold on its scrap */
 .stage[data-shape='r'] .pl { transform: translate(0, -50%) rotate(var(--tilt, 0deg)); transform-origin: 0 50%; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; column-gap: 0.6em; row-gap: 0; min-height: 0; text-align: left; font-weight: 700; font-size: calc(var(--u) * 1.5); line-height: 1.02; }
 .stage[data-shape='r'] .pl span { white-space: normal; text-wrap: balance; }

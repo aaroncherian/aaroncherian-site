@@ -50,12 +50,17 @@ export function startSky() {
     if (interactive) el.style.pointerEvents = b.o ? 'auto' : 'none';
   };
 
+  // swap in the full-size picture only once it has loaded and decoded in the background, so opening a piece
+  // doesn't freeze the page while a big image is decoded mid-animation
   const sharpen = (root: HTMLElement) => {
     root.querySelectorAll<HTMLImageElement>('img[data-full]').forEach((img) => {
-      if (img.dataset.full && img.src !== img.dataset.full) {
-        img.loading = 'eager';
-        img.src = img.dataset.full;
-      }
+      const full = img.dataset.full;
+      if (!full || img.dataset.sharp || img.src === new URL(full, location.href).href) return;
+      img.dataset.sharp = '1';
+      const pre = new Image();
+      pre.decoding = 'async';
+      pre.src = full;
+      pre.decode().catch(() => {}).then(() => { img.src = full; });
     });
   };
 

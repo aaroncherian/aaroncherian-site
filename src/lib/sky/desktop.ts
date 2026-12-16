@@ -164,7 +164,8 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
   const S = scrapsDesktop(data, Object.fromEntries(data.pieces.map((p) => [p.id, p.ratio])), H);
   const T: Record<string, [number, number]> = Object.fromEntries(ids.map((k) => [k, [S.pieces[k].x, S.pieces[k].y]]));
   const { M, mode } = selection(data, state);
-  const shape = mode === 'grid' && !plate ? 'sq' : plate ? 'c' : 'r';
+  // pieces keep their real shape when a plate opens (switching every piece's shape at once made the page stutter)
+  const shape = mode === 'grid' && !plate ? 'sq' : 'r';
   // a collection or practice keeps the page as it is and fades whatever isn't in it
   const inM = new Set(M ?? []);
   const FADE = 0.14;
