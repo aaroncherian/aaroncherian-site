@@ -1,6 +1,6 @@
 id,name,label,type,years,blurb,sky_x,sky_y,paper,mount,row,note
 spectrometer,Spectrometer,A homemade|spectrometer,story,2019,"A spectrometer for under $20, made from a 3D-printed box, an old CD and some duct tape.",66.6,52.6,plain,tape,1,"Under $20: a 3D-printed box, an old CD and duct tape"
-freemocap,FreeMoCap,FreeMoCap,story,,"Free, open-source markerless motion capture from a few synchronized webcams.",32.1,19.5,graph,tape,1,"Free, open-source motion capture from a few webcams"
+freemocap,FreeMoCap,FreeMoCap,story,2020–now,"Free, open-source markerless motion capture from a few synchronized webcams.",32.1,19.5,graph,tape,1,"Free, open-source motion capture from a few webcams"
 photography,Photography,Photography,gallery,,,83.7,21.3,card,corners,1,
 woodwork,Woodwork,Woodwork,gallery,,,12.4,62.9,card-warm,corners,2,
 emg-servos,Servo controlled by your muscles,EMG,story,2019,"A servo you move by flexing your bicep, built by the middle and high schoolers in a course I taught.",76.4,85.6,legal,tape,2,A servo you move by flexing your bicep
