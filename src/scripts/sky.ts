@@ -339,6 +339,16 @@ export function startSky() {
     }
   });
 
+  // a click on empty paper (between the scraps, on a scrap's blank paper, or out in the page's margins) puts a
+  // thread's string away; clicks on pieces, names, links, text and the bar are left alone, as is selecting text
+  document.addEventListener('click', (e) => {
+    if (!state.sel || state.sel.k !== 'collection' || state.plate) return;
+    if (e.button !== 0 || String(window.getSelection() ?? '').length) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('a, button, input, video, audio, .pc, .pl, .plate, .bar, .strip, .intro, .ft, .hd')) return;
+    set({ sel: null, plate: null });
+  });
+
   // the first-look strip opens a piece's plate (and the link scrolls down to the sky)
   document.querySelectorAll<HTMLElement>('.si[data-open]').forEach((el) =>
     el.addEventListener('click', () => openPlate(el.dataset.open!, true)),
