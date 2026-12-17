@@ -36,10 +36,12 @@ The sway is tiny, but with MediaPipe, FreeMoCap followed it closely and picked u
 <Study piece="prosthetics-tracking">
 Prosthetists align a prosthetic leg largely by watching the person walk and listening to how it feels, so I wanted to see whether FreeMoCap could give them objective feedback in clinic. A person with an above-knee prosthesis walked while we adjusted its length, ankle angle and toe direction in small, known steps.
 
-Off-the-shelf pose estimators couldn't track the prosthesis, so I trained a custom DeepLabCut model on it and plugged it into FreeMoCap. With it, the system followed each of those adjustments.
-</Study>
+Off-the-shelf pose estimators are built for human bodies, and couldn't track the prosthesis. So I trained a custom DeepLabCut model on it and plugged it into FreeMoCap, and with it, the system followed each of those adjustments.
 
-<Figure src="freemocap/prosthetics-trackers" ratio="1440:394" wide caption="The same walk, seen from one camera by three trackers: MediaPipe, RTMPose, and the custom DeepLabCut model trained on the prosthesis." />
+Below, the same walk seen by all three: MediaPipe and RTMPose, then the custom model.
+
+<Figure src="freemocap/prosthetics-trackers" ratio="1440:394" />
+</Study>
 </Section>
 
 <Section id="pixel" pieces="pixel-to-3d">
