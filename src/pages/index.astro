@@ -69,7 +69,9 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
 };
 ---
 <Base>
-  {site.intro && <p class="intro" set:html={highlightText(site.intro)}></p>}
+  {site.intro && (
+    <div class="intro">{site.intro.split(/\n\s*\n/).map((para) => <p set:html={highlightText(para.trim())}></p>)}</div>
+  )}
   <section class="strip" aria-label="A look at everything">
     <div class="sth">
       <span class="k sk">A look at everything</span>
