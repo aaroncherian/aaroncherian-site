@@ -28,9 +28,9 @@ I started with walking, since changes in how people walk are an early window int
 </Study>
 
 <Study piece="balance-validation">
-Balance tests in clinics are often scored with little more than a stopwatch, so I wanted to see whether FreeMoCap could add real measurement to one. Participants stood as still as they could through a standard clinical test: eyes open and closed, on firm ground and on foam.
+Balance was a test of sensitivity: could FreeMoCap pick up movements this subtle, and how small a change could it see? Participants stood as still as they could through a standard clinical balance test: eyes open and closed, on firm ground and on foam.
 
-The movements are tiny, but with MediaPipe, FreeMoCap followed the body's sway closely and picked up each step up in difficulty the way the lab system did. The other two trackers were too jittery from frame to frame to tell the conditions apart, most likely because MediaPipe smooths its output over time and they don't.
+The sway is tiny, but with MediaPipe, FreeMoCap followed it closely and picked up each step up in difficulty the way the lab system did. The other two trackers jittered from frame to frame, enough to drown out the differences between conditions. MediaPipe most likely avoids this because it smooths its output over time.
 </Study>
 
 <Study piece="prosthetics-tracking">
