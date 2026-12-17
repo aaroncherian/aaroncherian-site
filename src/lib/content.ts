@@ -67,6 +67,7 @@ export interface Piece {
   collections: string[];
   kind: string;
   media: MediaItem[];
+  cover: number; // which of its media is shown on the homepage (marked with * in pieces.csv; else the first)
   ratio: number;
   strip?: number;
   section?: string;
@@ -478,8 +479,16 @@ export function loadContent(): Content {
     const cols = splitList(v.collections);
     for (const c of cols) if (!collection[c]) at('error', `collection "${c}" isn't in collections.csv (known: ${collections.map((x) => x.id).join(', ')}).`);
 
-    const media = v.media.split('|').map((s) => s.trim()).filter(Boolean).flatMap((n) => resolveMediaAll(v.project, n));
-    const first = media[0];
+    // a name ending in * is the picture shown for the piece on the homepage (its cover); otherwise the first one is
+    const names = v.media.split('|').map((s) => s.trim()).filter(Boolean);
+    let cover = 0;
+    const media: MediaItem[] = [];
+    for (const n of names) {
+      const items = resolveMediaAll(v.project, n.replace(/\*$/, ''));
+      if (n.endsWith('*')) cover = media.length;
+      media.push(...items);
+    }
+    const first = media[cover];
     const measured = first?.still?.width && first.still.height ? first.still.width / first.still.height : null;
     const written = parseRatio(v.ratio);
     if (v.ratio && written === null) at('error', `ratio "${v.ratio}" should look like 3x4 (width x height) or 1.5.`);
@@ -554,6 +563,7 @@ export function loadContent(): Content {
       kind: (v.kind || 'image').toLowerCase(),
       media,
       ratio: measured ?? written ?? 1,
+      cover,
       size,
       strip,
       section: v.section ? v.section.replace(/^#/, '') : undefined,

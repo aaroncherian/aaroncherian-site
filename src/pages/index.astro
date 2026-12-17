@@ -26,10 +26,10 @@ const shown = await Promise.all(
   content.pieces.map(async (p) => ({
     p,
     // a zoomed circle shows a small part of the picture, so it gets a bigger image to stay sharp
-    main: await show(p.media[0], p.ratio, p.zoom ? Math.min(1800, Math.round(480 * p.zoom)) : undefined),
+    main: await show(p.media[p.cover], p.ratio, p.zoom ? Math.min(1800, Math.round(480 * p.zoom)) : undefined),
     circle: fileUrl(p.circleLoop),
     extras: await Promise.all(p.media.slice(1).map((m) => show(m, p.ratio))),
-    stripImg: p.strip ? await show(p.media[0], p.ratio, 720) : null,
+    stripImg: p.strip ? await show(p.media[p.cover], p.ratio, 720) : null,
   })),
 );
 const strip = shown.filter((x) => x.p.strip).sort((a, b) => a.p.strip! - b.p.strip!);
