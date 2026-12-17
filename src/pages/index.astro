@@ -10,6 +10,8 @@ import { circleFraming, fileUrl, kindLabel, show } from '../lib/media';
 import { PRACTICES } from '../lib/sky/types';
 import { drawRatio, hash01 } from '../lib/sky/scraps';
 import { DESK_H } from '../lib/sky/place';
+import { loadSite } from '../lib/site';
+import { highlightText } from '../lib/highlight';
 
 const content = getContent();
 const errors = content.issues.filter((i) => i.level === 'error');
@@ -57,6 +59,7 @@ const tear = (id: string, w: number, h: number) => {
 const tapes = (id: string, w: number) =>
   [[42 + hash01(id, 7) * 16, (hash01(id, 8) - 0.5) * 10]].map(([x, a]) => `left:${x.toFixed(1)}%;--ta:${a.toFixed(1)}deg`);
 const total = content.pieces.length;
+const site = loadSite();
 
 // the focus and zoom columns: where each circle on the sky is centred, and how close in it is
 const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: number) => {
@@ -66,6 +69,7 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
 };
 ---
 <Base>
+  {site.intro && <p class="intro" set:html={highlightText(site.intro)}></p>}
   <section class="strip" aria-label="A look at everything">
     <div class="sth">
       <span class="k sk">A look at everything</span>

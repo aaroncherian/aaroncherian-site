@@ -8,6 +8,7 @@ export interface Site {
   url: string;
   email: string;
   bio: string;
+  intro?: string; // the opening paragraph at the top of the homepage (==highlights== work here)
   links: SiteLink[];
   nav: SiteLink[];
   description: string;

@@ -4,6 +4,7 @@
   "url": "https://aaroncherian.me",
   "email": "aaron.cherian2@gmail.com",
   "bio": "Aaron T. Cherian is Chief Scientific Officer at the FreeMoCap Foundation and holds a PhD in Bioengineering from Northeastern.",
+  "intro": "I'm a scientist and engineer. Most of my work is research: building tools like FreeMoCap and testing whether they hold up. I also care a lot about how science gets communicated, so I spend much of my time on the drawings, guides and graphics that make an idea or a dataset easier to understand. And I make things just because I like making them: photographs, woodwork, music. This page keeps all of it together.",
   "links": [
     { "label": "GitHub", "href": "" },
     { "label": "FreeMoCap Foundation", "href": "https://freemocap.org" },
