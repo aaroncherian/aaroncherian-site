@@ -82,9 +82,11 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
       )}
       {fm.links.length > 0 && <div class="links">{fm.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>)}</div>}
     </div>
-    <div class="hm" style={heroCap}>
-      <Frame item={heroItem} ratio={heroRatio} alt={heroPiece?.alt ?? project.name} placeholder={fm.hero ? `Hero: ${fm.hero}` : 'Hero image'} big play />
-    </div>
+    {fm.hero && (
+      <div class="hm" style={heroCap}>
+        <Frame item={heroItem} ratio={heroRatio} alt={heroPiece?.alt ?? project.name} placeholder={`Hero: ${fm.hero}`} big play />
+      </div>
+    )}
   </section>
 
   {toc.length > 1 && (
