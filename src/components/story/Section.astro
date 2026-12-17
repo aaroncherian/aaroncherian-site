@@ -48,6 +48,8 @@ const tall = own && ownH ? Math.round((480 * own) / ownH) + 22 : 9999; // at mos
 // extra pictures beside an essay's piece, and each picture's shape so they line up at the same height
 const extras = also.split(',').map((x) => x.trim()).filter(Boolean).map((x) => resolveMedia('', x));
 const shapeOf = (m: { still?: { width: number; height: number } } | undefined, fallback: number) => (m?.still?.width && m.still.height ? m.still.width / m.still.height : fallback);
+const capFor = (m: { still?: { width: number; height: number } } | undefined) =>
+  m?.still?.width && m.still.height ? `max-width:min(440px, ${Math.round(m.still.width * 1.4) + 22}px, ${Math.round((480 * m.still.width) / m.still.height) + 22}px)` : undefined;
 const asideCap = own ? `max-width:min(440px, ${Math.round(own * 1.4) + 22}px, ${tall}px)` : undefined;
 ---
 <section id={id} class={`sec lay-${layout}${flip ? ' flip' : ''}`} aria-labelledby={`${id}-h`}>
@@ -98,6 +100,12 @@ const asideCap = own ? `max-width:min(440px, ${Math.round(own * 1.4) + 22}px, ${
     <div class="row">
       <div class="ess"><slot /></div>
       <div class="aside" style={asideCap}><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} zoom={zoom} /></div>
+    </div>
+  )}
+  {layout === 'essay' && !one && extras.length > 0 && (
+    <div class="row">
+      <div class="ess"><slot /></div>
+      <div class="aside" style={capFor(extras[0])}><Frame item={extras[0]} ratio={shapeOf(extras[0], 1)} alt={title ?? ''} placeholder="Picture" zoom={zoom} /></div>
     </div>
   )}
   {layout === 'essay' && one && extras.length > 0 && (
