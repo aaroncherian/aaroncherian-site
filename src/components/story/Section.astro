@@ -41,7 +41,9 @@ const shapes = (one?.media ?? []).map((m) => (m.still?.width && m.still?.height 
 const cell = shapes.length ? shapes[Math.floor((shapes.length - 1) / 2)] : one?.ratio;
 // the picture beside an essay is shown at most a little larger than its own size (plus the frame), so a small one stays sharp
 const own = one?.media[0]?.still?.width;
-const asideCap = own ? `max-width:min(440px, ${Math.round(own * 1.4) + 22}px)` : undefined;
+const ownH = one?.media[0]?.still?.height;
+const tall = own && ownH ? Math.round((480 * own) / ownH) + 22 : 9999; // at most about 480px tall
+const asideCap = own ? `max-width:min(440px, ${Math.round(own * 1.4) + 22}px, ${tall}px)` : undefined;
 ---
 <section id={id} class={`sec lay-${layout}${flip ? ' flip' : ''}`} aria-labelledby={`${id}-h`}>
   <div class="sh">
