@@ -20,7 +20,7 @@ export const WRITING_DIR = path.join(CONTENT_DIR, 'writing');
 export const FILES = {
   pieces: path.join(CONTENT_DIR, 'pieces.csv'),
   projects: path.join(CONTENT_DIR, 'projects.csv'),
-  collections: path.join(CONTENT_DIR, 'collections.csv'),
+  collections: path.join(CONTENT_DIR, 'threads.csv'), // the threads a piece can be on (called collections inside the code)
 };
 
 export const IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'svg'];
@@ -307,7 +307,7 @@ const PieceRow = z.object({
   title: z.string().min(1, 'title is empty'),
   project: z.string().min(1, 'project is empty'),
   practices: z.string().min(1, 'practices is empty (use science, engineering and/or art)'),
-  collections: z.string().default(''),
+  threads: z.string().default(''),
   kind: z.string().default(''),
   media: z.string().default(''),
   ratio: z.string().default(''),
@@ -443,12 +443,12 @@ export function loadContent(): Content {
   for (const { row, line } of readCsv(FILES.collections, issues)) {
     const r = CollectionRow.safeParse(row);
     if (!r.success) {
-      issues.push({ level: 'error', file: 'collections.csv', line, message: rowErrors(r.error) });
+      issues.push({ level: 'error', file: 'threads.csv', line, message: rowErrors(r.error) });
       continue;
     }
     const v = r.data;
     if (collection[v.id]) {
-      issues.push({ level: 'error', file: 'collections.csv', line, message: `Two collections use the id "${v.id}".` });
+      issues.push({ level: 'error', file: 'threads.csv', line, message: `Two threads use the id "${v.id}".` });
       continue;
     }
     const c: Collection = { id: v.id, name: v.name, description: v.description || undefined, pieces: [], line };
@@ -476,8 +476,8 @@ export function loadContent(): Content {
     const pr = parsePractices(v.practices);
     if (pr.bad.length) at('error', `practices "${pr.bad.join(', ')}" not recognised (use science, engineering, art).`);
     if (!pr.ids.length) at('error', `needs at least one practice.`);
-    const cols = splitList(v.collections);
-    for (const c of cols) if (!collection[c]) at('error', `collection "${c}" isn't in collections.csv (known: ${collections.map((x) => x.id).join(', ')}).`);
+    const cols = splitList(v.threads);
+    for (const c of cols) if (!collection[c]) at('error', `thread "${c}" isn't in threads.csv (known: ${collections.map((x) => x.id).join(', ')}).`);
 
     // a name ending in * is the picture shown for the piece on the homepage (its cover); otherwise the first one is
     const names = v.media.split('|').map((s) => s.trim()).filter(Boolean);
@@ -605,7 +605,7 @@ export function loadContent(): Content {
     if (!p.row && p.pieces.length) issues.push({ level: 'todo', file: 'projects.csv', line: p.line, message: `"${p.id}" has no row, so it's added wherever it fits at the end of the page.` });
   }
   for (const c of collections) {
-    if (!c.pieces.length) issues.push({ level: 'warning', file: 'collections.csv', line: c.line, message: `"${c.id}" has no pieces yet.` });
+    if (!c.pieces.length) issues.push({ level: 'warning', file: 'threads.csv', line: c.line, message: `"${c.id}" has no pieces yet.` });
   }
   if (stripSeen.size && stripSeen.size < 6) {
     issues.push({ level: 'warning', file: 'pieces.csv', message: `${stripSeen.size} pieces are in the first-look strip; it shows 6, so give at least 6 a strip number.` });

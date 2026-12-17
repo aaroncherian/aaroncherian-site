@@ -6,9 +6,9 @@ The site: a first look at six pieces, then a sky with every project as a ring of
 
 ```
 content/
-  pieces.csv        every piece: title, project, practices, collections, media…
+  pieces.csv        every piece: title, project, threads, media…
   projects.csv      every project: name, kind, its scrap of paper and its row on the page
-  collections.csv   the filters across projects (Design graphics, Explainers…)
+  threads.csv       the threads across projects (Research, Explaining science…), each followed by a red string
   site.json         your name, tagline, email, links, bio
   pages/            one .mdx file per story project (freemocap.mdx, orpheus.mdx)
   writing/          one .mdx file per long-form page: explainers and essays (pixel-to-point.mdx, kinect.mdx)
@@ -36,7 +36,7 @@ media/
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Runs the site on your computer at http://localhost:4321 |
-| `npm run add` | Asks a few questions and adds a **piece**, **project** or **collection** for you (copies and renames the media too) |
+| `npm run add` | Asks a few questions and adds a **piece**, **project** or **thread** for you (copies and renames the media too) |
 | `npm run check` | Checks everything and lists what's left to do. Add `-- --media` to list every missing file and where it goes, or `-- --all` for every to-do |
 | `npm run layout` | Finds a place on the sky for new projects, and nudges apart any that crowd each other |
 | `npm run build` | Checks, then builds the finished site into `dist/` |
@@ -64,7 +64,7 @@ The order of the rows matters: a project's pieces go round its ring in the order
 | `title` | The name people see | `Koi pond` |
 | `project` | The project's `id` from projects.csv | `woodwork` |
 | `practices` | One or more of science, engineering, art | `engineering, art` |
-| `collections` | Collection ids from collections.csv, separated by commas (optional) | `design-graphics, explainers` |
+| `threads` | Thread ids from threads.csv, separated by commas: the red strings this piece is pinned on (optional) | `explaining-science, art-design` |
 | `kind` | What it is; used for the placeholder label | `photo`, `map`, `video`, `gif`, `poster`, `card`… |
 | `media` | File name(s) in `media/<project>/`, without the extension. Several separated by `\|` make a **set**, in that order. The first is the cover shown on the homepage, unless you mark another with `*` | `card-1\|card-2\|card-back*` |
 | `ratio` | Shape as width x height. Only needed until the image is in; after that the image's own shape is used | `3x4`, `16x9` |
@@ -104,9 +104,9 @@ Projects sit on the homepage in the rows given by `row`, left to right in the or
 | `note` | A short line scrawled at the bottom of its scrap, after its `years` (keep it under about 55 characters). Blank uses `blurb`; galleries don't get one |
 | `sky_x`, `sky_y` | Left over from the round sky; no longer used by the homepage |
 
-### collections.csv
+### threads.csv
 
-`id`, `name`, `description`. A piece joins a collection by listing the collection's id in its `collections` column (`npm run add` → collection does this for you).
+`id`, `name`, `description`. A piece joins a thread by listing the thread's id in its `threads` column (`npm run add` → thread does this for you). Picking a thread on the homepage pins a red string through every piece on it, row by row, and fades the rest.
 
 ## Project pages
 
@@ -213,7 +213,7 @@ Figures sit on a white plate, so drawings made on white paper read as drawn (add
 * The homepage is a notebook page: each project's pieces sit together on their own scrap (`paper`, `mount`), shown at their true shapes with every piece given the same area, so tall ones don't shrink. The layout is in `src/lib/sky/scraps.ts`.
 * Rows come from the `row` column; scraps in a row are spread across the page, nudged and tilted a little (always the same way, worked out from each project's id), and kept from covering each other.
 * The phone stacks the scraps one under another.
-* Picking a collection or practice fades everything outside it; clicking a name opens the project as a grid; plates open sets as grids.
+* Picking a thread draws a red string through its pieces and fades everything else; clicking a name opens the project as a grid; plates open sets as grids.
 
 ## Look and feel
 

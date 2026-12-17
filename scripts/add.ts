@@ -98,7 +98,7 @@ async function addPiece() {
     required: true,
   });
   const collections = content.collections.length
-    ? await checkbox({ message: 'Collections (optional):', choices: content.collections.map((c) => ({ name: c.name, value: c.id })) })
+    ? await checkbox({ message: 'Threads (optional):', choices: content.collections.map((c) => ({ name: c.name, value: c.id })) })
     : [];
   const kind = await select({ message: 'What is it?', choices: KINDS.map((k) => ({ name: k, value: k })), default: 'photo', pageSize: 12 });
 
@@ -158,7 +158,7 @@ async function addPiece() {
   const row: Row = {
     id, title, project,
     practices: practices.join(', '),
-    collections: collections.join(', '),
+    threads: collections.join(', '),
     kind,
     media: names.join('|'),
     ratio,
@@ -175,8 +175,8 @@ async function addPiece() {
 
 async function addCollection() {
   const content = loadContent();
-  const name = await input({ message: 'Collection name:', required: true });
-  const id = await askId('Collection', new Set(Object.keys(content.collection)), name);
+  const name = await input({ message: 'Thread name:', required: true });
+  const id = await askId('Thread', new Set(Object.keys(content.collection)), name);
   const description = await input({ message: 'One line about it (optional):' });
   const pick = await checkbox({
     message: 'Which pieces are in it? (space to tick, enter when done)',
@@ -189,12 +189,12 @@ async function addCollection() {
   const p = readSheet(FILES.pieces);
   for (const r of p.rows) {
     if (!pick.includes(r.id)) continue;
-    const list = (r.collections || '').split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+    const list = (r.threads || '').split(/[,;]/).map((s) => s.trim()).filter(Boolean);
     if (!list.includes(id)) list.push(id);
-    r.collections = list.join(', ');
+    r.threads = list.join(', ');
   }
   writeSheet(FILES.pieces, p.header, p.rows);
-  console.log(`\n✓ Added collection "${id}" with ${pick.length} piece${pick.length === 1 ? '' : 's'}.`);
+  console.log(`\n✓ Added thread "${id}" with ${pick.length} piece${pick.length === 1 ? '' : 's'}.`);
 }
 
 const what = process.argv[2] ?? (await select({
@@ -202,7 +202,7 @@ const what = process.argv[2] ?? (await select({
   choices: [
     { name: 'A piece (a photo, map, video, drawing… or a set of them)', value: 'piece' },
     { name: 'A project (a system on the sky)', value: 'project' },
-    { name: 'A collection (a filter across projects)', value: 'collection' },
+    { name: 'A thread (a red string across projects)', value: 'collection' },
   ],
 }));
 if (what === 'piece') await addPiece();

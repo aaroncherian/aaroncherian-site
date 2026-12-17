@@ -7,7 +7,6 @@ import { getContent } from '../lib/content';
 import { buildSkyData } from '../lib/skydata';
 import { computeDesktop } from '../lib/sky/desktop';
 import { circleFraming, fileUrl, kindLabel, show } from '../lib/media';
-import { PRACTICES } from '../lib/sky/types';
 import { drawRatio, hash01 } from '../lib/sky/scraps';
 import { DESK_H } from '../lib/sky/place';
 import { loadSite } from '../lib/site';
@@ -114,17 +113,9 @@ const framing = (p: { focus?: { x: number; y: number }; zoom?: number }, ratio: 
       <span class="tt"></span>
       <span class="ts2"></span>
     </div>
-    <div class="flt">
-      <div class="lg" role="group" aria-label="Collections">
-        <span class="gl">Collections</span>
-        {data.collections.map((c) => <button type="button" class="pf" aria-pressed="false" data-sel={`collection:${c.id}`}>{c.name}</button>)}
-      </div>
-      <i class="sep"></i>
-      <div class="lg" role="group" aria-label="Practices">
-        {PRACTICES.map((pr) => (
-          <button type="button" class="pf" aria-pressed="false" data-sel={`practice:${pr.code}`}>{pr.name}</button>
-        ))}
-      </div>
+    <div class="flt threads" role="group" aria-label="Threads">
+      <span class="thk">Follow a thread</span>
+      {data.collections.map((c) => <button type="button" class="pf thr" aria-pressed="false" data-sel={`collection:${c.id}`}><i aria-hidden="true"></i>{c.name}</button>)}
     </div>
   </div>
 

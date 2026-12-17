@@ -4,6 +4,7 @@
 import { computeDesktop } from '../lib/sky/desktop';
 import { computePhone } from '../lib/sky/phone';
 import type { SkyData, SkyState, View } from '../lib/sky/types';
+import { drawRatio } from '../lib/sky/scraps';
 
 export function startSky() {
   // people who ask for less motion get the still images instead of the moving loops
@@ -44,6 +45,95 @@ export function startSky() {
   const lines: HTMLElement[] = [];
   const f = (name: string) => plate.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
 
+  // a thread: a red string pinned through every piece on it, across the scraps
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const string = document.createElementNS(SVGNS, 'svg');
+  string.setAttribute('class', 'string');
+  string.setAttribute('viewBox', '0 0 100 100');
+  string.setAttribute('aria-hidden', 'true');
+  const cord = document.createElementNS(SVGNS, 'path');
+  cord.setAttribute('pathLength', '1');
+  string.appendChild(cord);
+  stage.appendChild(string);
+  let pins: HTMLElement[] = [];
+  let strung = '';
+  const ratioOf = Object.fromEntries(data.pieces.map((p) => [p.id, drawRatio(p.ratio)]));
+  let lastView: View | null = null;
+  function stringUp(v: View) {
+    lastView = v;
+    const sel = state.sel;
+    const key = sel && sel.k === 'collection' && v.mode === 'const' ? sel.id : '';
+    if (!key) {
+      string.classList.remove('on');
+      pins.forEach((el) => el.classList.remove('on'));
+      strung = '';
+      return;
+    }
+    // drawn in the stage's own pixels, so the string keeps an even width and draws along cleanly
+    const W = stage.clientWidth, H = stage.clientHeight;
+    string.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const members = new Set(data.collections.find((c) => c.id === key)?.members ?? []);
+    // the string runs along the rows like reading, turning back at the end of each row, so it never jumps far
+    const rows = [...new Set(data.projects.map((p) => p.row))].sort((a, b) => a - b);
+    const path: { x: number; y: number }[] = [];
+    rows.forEach((row, ri) => {
+      const dir = ri % 2 ? -1 : 1;
+      const projects = data.projects.filter((p) => p.row === row && v.scraps[p.id]).sort((a, b) => (v.scraps[a.id].x - v.scraps[b.id].x) * dir);
+      for (const pj of projects) {
+        const here = pj.members.filter((id) => members.has(id) && v.pieces[id] && v.pieces[id].o > 0.5).map((id) => {
+          const b = v.pieces[id];
+          const h = b.w / (ratioOf[id] * v.aspect); // the piece's height, as % of the page's height
+          return { x: (b.x / 100) * W, y: ((b.y - h / 2) / 100) * H + Math.min(12, (h / 100) * H * 0.16) };
+        });
+        // within a scrap, row by row too (top to bottom), each row in the direction the string is travelling
+        here.sort((a, b) => a.y - b.y);
+        const bands: { x: number; y: number }[][] = [];
+        for (const pt of here) {
+          const last = bands[bands.length - 1];
+          if (last && Math.abs(pt.y - last[0].y) < 28) last.push(pt);
+          else bands.push([pt]);
+        }
+        let d2 = dir;
+        for (const band of bands) {
+          band.sort((a, b) => (a.x - b.x) * d2);
+          path.push(...band);
+          d2 = -d2;
+        }
+      }
+    });
+    // it sags a little between pins, more over longer stretches
+    let d = path.length ? `M ${path[0].x.toFixed(1)} ${path[0].y.toFixed(1)}` : '';
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      const sag = Math.min(46, Math.hypot(b.x - a.x, b.y - a.y) * 0.09);
+      d += ` Q ${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2 + sag).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+    }
+    cord.setAttribute('d', d);
+    while (pins.length < path.length) {
+      const el = document.createElement('span');
+      el.className = 'pin';
+      el.setAttribute('aria-hidden', 'true');
+      stage.appendChild(el);
+      pins.push(el);
+    }
+    pins.forEach((el, i) => {
+      const p = path[i];
+      if (!p) { el.classList.remove('on'); return; }
+      el.style.left = `${((p.x / W) * 100).toFixed(3)}%`;
+      el.style.top = `${((p.y / H) * 100).toFixed(3)}%`;
+      el.style.transitionDelay = key !== strung ? `${(0.1 + (i / Math.max(1, path.length - 1)) * 0.95).toFixed(2)}s` : '0s';
+      el.classList.add('on');
+    });
+    // a new thread is drawn along from its first pin; the same one just follows the pieces
+    if (key !== strung) {
+      string.classList.remove('on');
+      void string.getBoundingClientRect();
+      string.classList.add('on');
+      strung = key;
+    }
+  }
+  new ResizeObserver(() => { if (strung && lastView) stringUp(lastView); }).observe(stage);
+
   const place = (el: HTMLElement, b: { x: number; y: number; w?: number; o: number }, interactive = true) => {
     el.style.left = b.x.toFixed(3) + '%';
     el.style.top = b.y.toFixed(3) + '%';
@@ -70,6 +160,7 @@ export function startSky() {
 
   function render() {
     const v = view();
+    requestAnimationFrame(() => stringUp(v));
     stage.dataset.mode = v.mode;
     stage.dataset.shape = v.shape;
     stage.dataset.dense = String(v.dense);

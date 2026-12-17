@@ -131,7 +131,7 @@ const where = (i: Issue) => dim(`${i.file}${i.line ? `:${i.line}` : ''}`);
 const print = (i: Issue, mark: string) => console.log(`  ${mark} ${where(i)}  ${i.message}`);
 
 if (!quiet) {
-  console.log(bold(`\n${content.pieces.length} pieces · ${content.projects.length} projects · ${content.collections.length} collections`));
+  console.log(bold(`\n${content.pieces.length} pieces · ${content.projects.length} projects · ${content.collections.length} threads`));
   const withMedia = content.pieces.filter((p) => p.media.length && p.media.every((m) => m.still || m.video)).length;
   console.log(dim(`${withMedia} of ${content.pieces.length} pieces have all their media · ${content.pieces.filter((p) => p.description).length} have a description\n`));
 }

@@ -121,6 +121,13 @@ button { font: inherit; }
 .tt { font-family: var(--sans); font-weight: 700; font-size: 27px; letter-spacing: -0.02em; color: var(--gold-hi); }
 .ttl .ts2 { font-size: 12px; color: var(--muted); }
 .flt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+/* threads: written by hand, each with a red pin; the one being followed is underlined in red */
+.flt.threads { gap: 4px 22px; font-size: inherit; letter-spacing: 0; text-transform: none; }
+.thk { font-family: var(--hand); font-weight: 600; font-size: 22px; color: var(--muted); }
+.pf.thr { gap: 8px; min-height: 40px; padding: 0 2px; border: 0; border-radius: 0; font-family: var(--hand); font-weight: 700; font-size: 24px; letter-spacing: 0; color: var(--gold-hi); }
+.pf.thr i { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f08a7c, #b3261e 60%, #7a140f); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+.pf.thr:hover { border: 0; color: #b3261e; }
+.pf.thr[aria-pressed='true'] { border: 0; background: none; color: #b3261e; text-decoration: underline 2px; text-underline-offset: 5px; }
 .lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .gl { font-size: 10px; letter-spacing: 0.16em; color: var(--faint); padding-right: 2px; }
 .sep { display: block; width: 1px; height: 22px; background: var(--line); }
@@ -162,6 +169,8 @@ button { font: inherit; }
   .lg { flex-wrap: nowrap; }
   .gl { display: none; }
   .pf { flex: 0 0 auto; min-height: 44px; border-radius: 22px; }
+  .thk { display: none; }
+  .pf.thr { font-size: 22px; }
   .sep { flex: 0 0 1px; margin: 0 4px; }
   .ft { flex-direction: column; gap: 18px; padding: 22px 0 36px; }
   .ft p { flex: none; font-size: 20px; }
