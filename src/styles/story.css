@@ -61,6 +61,8 @@
 .lay-text .ess { max-width: none; }
 .lay-text .ess > p, .lay-text .ess > .pull, .lay-text .ess > .note, .lay-text .ess > .more { max-width: 820px; }
 .lay-text .ess > .fig { max-width: min(1100px, 100%); margin: 8px 0 12px; }
+.ess h3 { margin: 14px 0 -4px; font-family: var(--sans); font-weight: 700; font-size: clamp(21px, 4vw, 25px); line-height: 1.2; letter-spacing: -0.015em; color: var(--ink-hi); scroll-margin-top: 12px; }
+.ess > .fig { margin: 6px 0; }
 .aside { flex: 1 1 300px; max-width: 440px; min-width: 0; margin-left: auto; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--gold-hi); }
 .pull { margin: 0; padding: 4px 0 4px 24px; border-left: 2px solid var(--margin); font-family: var(--hand); font-weight: 600; font-size: 31px; line-height: 1.2; color: var(--gold-hi); }

@@ -87,7 +87,7 @@ const next = story.length > 1 ? story[(i + 1) % story.length] : null;
     </div>
   </section>
 
-  {toc.length > 0 && (
+  {toc.length > 1 && (
     <nav class="toc" aria-label="On this page">
       {toc.map((t) => <a href={`#${t.id}`}>{t.num && <small>{t.num}</small>}{t.label}</a>)}
     </nav>

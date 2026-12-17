@@ -12,10 +12,12 @@ facts:
 
 <Section id="course" pieces="emg-servo-vid" title="The course" layout="essay">
 In 2019 I taught a two-week course called Biomedical Engineering and Device Design to late middle schoolers and early high schoolers. Their project was to put Myoware EMG sensors on their biceps and use the signal to move a servo motor through an Arduino.
-</Section>
 
-<Section id="how" pieces="emg-workflow" title="How it works" zoom>
+<h3 id="how">How it works</h3>
+
 When the bicep flexes, the electrodes on it pick up the muscle's electrical activity. The Arduino reads that as an analog input and maps it to an angle between 0 and about 180°, which it sends to the servo.
+
+<Figure src="emg-servos/workflow" caption="Flex to rotate: the signal chain from bicep to servo." zoom />
 
 The students tried different values in their code to find the smoothest response. The project was inspired by William Lee's write-up on Medium.
 </Section>
