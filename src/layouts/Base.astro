@@ -39,8 +39,11 @@ const fullTitle = title ? `${title} — ${site.name}` : site.name;
       <slot />
 
       <footer id="about" class="ft">
-        <p>{site.bio}</p>
-        <div>
+        <section class="ab" aria-labelledby="about-h">
+          <h2 id="about-h">About</h2>
+          <p>{site.bio}</p>
+        </section>
+        <div class="fl">
           <a href={`mailto:${site.email}`}>{site.email}</a>
           {site.links.map((l) => (l.href ? <a href={l.href}>{l.label}</a> : <span>{l.label}</span>))}
         </div>
