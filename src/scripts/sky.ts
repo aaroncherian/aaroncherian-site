@@ -255,7 +255,9 @@ export function startSky() {
       f('note').textContent = pt.setNote;
       f('note').hidden = !pt.setNote;
       const text = f('text');
-      text.textContent = pt.description || 'Description to come.';
+      // no placeholder: a piece without a description just shows its title
+      text.textContent = pt.description || '';
+      text.hidden = !pt.description;
       text.classList.toggle('empty', !pt.description);
       const page = f('page') as HTMLAnchorElement;
       page.hidden = !pt.href;
