@@ -207,3 +207,4 @@
   opacity: 0; transform: scale(0.4); transition: opacity 0.25s, transform 0.25s; }
 .stage .pin.on { opacity: 1; transform: scale(1); }
 @media (prefers-reduced-motion: reduce) { .stage .string.on path { transition: none; } .stage .pin { transition: none; } }
+.stage[data-mode='const'] .pc[data-in='0'] { filter: saturate(0.4); }

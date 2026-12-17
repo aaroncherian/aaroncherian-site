@@ -80,6 +80,12 @@ export function startSky() {
       const dir = ri % 2 ? -1 : 1;
       const projects = data.projects.filter((p) => p.row === row && v.scraps[p.id]).sort((a, b) => (v.scraps[a.id].x - v.scraps[b.id].x) * dir);
       for (const pj of projects) {
+        const all = pj.members.filter((id) => v.pieces[id]);
+        const sc = v.scraps[pj.id];
+        if (all.length > 1 && all.every((id) => members.has(id)) && sc) {
+          path.push({ x: (sc.x / 100) * W, y: ((sc.y - sc.h / 2) / 100) * H + 7 });
+          continue;
+        }
         const here = pj.members.filter((id) => members.has(id) && v.pieces[id] && v.pieces[id].o > 0.5).map((id) => {
           const b = v.pieces[id];
           const h = b.w / (ratioOf[id] * v.aspect); // the piece's height, as % of the page's height
@@ -171,6 +177,7 @@ export function startSky() {
       if (!p) continue;
       place(el, p);
       el.dataset.on = p.on ? '1' : '0';
+      el.dataset.in = p.o > 0.5 ? '1' : '0';
       const cap = el.querySelector<HTMLElement>('.cap');
       if (cap) cap.style.opacity = String(p.cap);
       const video = el.querySelector<HTMLVideoElement>('video.full');
@@ -274,6 +281,7 @@ export function startSky() {
     bar.querySelector<HTMLElement>('.hint')!.hidden = zoomed;
     bar.querySelector<HTMLElement>('.ttl')!.hidden = !zoomed;
     bar.querySelector<HTMLElement>('.tt')!.textContent = v.title;
+    bar.dataset.sel = state.sel?.k ?? '';
     bar.querySelector<HTMLElement>('.ttl .ts2')!.textContent = v.sub;
     bar.querySelectorAll<HTMLElement>('.pf').forEach((b) => {
       const [k, id] = (b.dataset.sel || '').split(':');

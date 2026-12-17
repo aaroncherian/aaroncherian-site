@@ -22,7 +22,7 @@ export function computePhone(data: SkyData, state: SkyState): View {
   // pieces keep their real shape when a plate opens (switching every piece's shape at once made the page stutter)
   const shape = mode === 'grid' && !plate ? 'sq' : 'r';
   const inM = new Set(M ?? []);
-  const FADE = 0.14;
+  const FADE = 0.32; // a thread fades what isn't on it, but leaves the page readable behind the string
 
   // project grid: 2 columns, 3 when it gets long
   const GR: Record<string, [number, number, number]> = {};
@@ -114,7 +114,7 @@ export function computePhone(data: SkyData, state: SkyState): View {
   const notes: View['notes'] = {};
   for (const p of data.projects) {
     const has = mode === 'const' ? p.members.some((k) => inM.has(k)) : true;
-    const show = plate || mode === 'grid' ? 0 : mode === 'const' ? (has ? 1 : 0.3) : 1;
+    const show = plate || mode === 'grid' ? 0 : mode === 'const' ? (has ? 1 : 0.55) : 1;
     const l = S.labels[p.id], sc = S.scraps[p.id];
     labels[p.id] = { x: l.x, y: l.y * A, o: show, r: l.r, mw: l.mw };
     scraps[p.id] = { x: sc.x, y: sc.y * A, w: sc.w, h: sc.h * A, r: sc.r, o: show };

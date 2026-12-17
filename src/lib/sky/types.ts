@@ -57,6 +57,7 @@ export interface SkyProject {
 export interface SkyCollection {
   id: string;
   name: string;
+  description?: string;
   members: string[];
 }
 

@@ -145,9 +145,7 @@ export function titleFor(data: SkyData, state: SkyState, M: string[] | null): { 
   }
   if (sel.k === 'collection') {
     const c = data.collections.find((x) => x.id === sel.id)!;
-    const from: string[] = [];
-    for (const k of M) { const nm = data.projects.find((p) => p.id === byId[k].project)!.name; if (!from.includes(nm)) from.push(nm); }
-    return { title: c.name, sub: `${pieces} from ${from.length > 1 ? from.slice(0, -1).join(', ') + ' and ' + from[from.length - 1] : from[0] ?? ''}` };
+    return { title: c.name, sub: c.description ?? '' };
   }
   const sys = data.projects.filter((p) => p.members.some((k) => M.includes(k))).length;
   return { title: NAME_OF_CODE[sel.id as Code], sub: `${pieces} across ${sys} projects` };
@@ -166,7 +164,7 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
   const shape = mode === 'grid' && !plate ? 'sq' : 'r';
   // a collection or practice keeps the page as it is and fades whatever isn't in it
   const inM = new Set(M ?? []);
-  const FADE = 0.14;
+  const FADE = 0.32; // a thread fades what isn't on it, but leaves the page readable behind the string
 
   // project grid
   const GR: Record<string, [number, number, number]> = {};
@@ -247,7 +245,7 @@ export function computeDesktop(data: SkyData, state: SkyState): View {
   const notes: View['notes'] = {};
   for (const p of data.projects) {
     const has = mode === 'const' ? p.members.some((k) => inM.has(k)) : true;
-    const show = plate || mode === 'grid' ? 0 : mode === 'const' ? (has ? 1 : 0.3) : 1;
+    const show = plate || mode === 'grid' ? 0 : mode === 'const' ? (has ? 1 : 0.55) : 1;
     const l = S.labels[p.id], sc = S.scraps[p.id];
     labels[p.id] = { x: l.x, y: l.y * A, o: show, r: l.r, mw: l.mw };
     scraps[p.id] = { x: sc.x, y: sc.y * A, w: sc.w, h: sc.h * A, r: sc.r, o: show };

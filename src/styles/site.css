@@ -120,6 +120,7 @@ button { font: inherit; }
 .back:hover { color: var(--gold-hi); }
 .tt { font-family: var(--sans); font-weight: 700; font-size: 27px; letter-spacing: -0.02em; color: var(--gold-hi); }
 .ttl .ts2 { font-size: 12px; color: var(--muted); }
+.bar[data-sel='collection'] .ttl .ts2 { font-family: var(--hand); font-weight: 600; font-size: 21px; }
 .flt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 /* threads: written by hand, each with a red pin; the one being followed is underlined in red */
 .flt.threads { gap: 4px 22px; font-size: inherit; letter-spacing: 0; text-transform: none; }
