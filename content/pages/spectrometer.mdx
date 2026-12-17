@@ -1,8 +1,6 @@
 ---
 kicker: Making · Engineering
 lede: "A spectrometer for under $20, made from a 3D-printed box, an old CD and some duct tape."
-hero: spectrometer/spectrometer-incandescent
-heroRatio: "3:4"
 facts:
   - { label: "Course", value: "Biomedical Imaging, final project" }
   - { label: "Year", value: "2019" }
@@ -10,7 +8,7 @@ facts:
   - { label: "Tools", value: "3D printing · an old CD · duct tape" }
 ---
 
-<Section id="challenge" title="The challenge" layout="stack">
+<Section id="challenge" pieces="spectrometer" also="spectrometer/spectrometer-incandescent" stack title="The challenge" layout="essay">
 An optical spectrometer splits light into the wavelengths it's made of, and commercial ones can be expensive. The final project for this course was to build one for under $20. It comes down to four parts:
 
 <Columns cols={4}>
@@ -27,16 +25,18 @@ An optical spectrometer splits light into the wavelengths it's made of, and comm
     Where you look at the spectrum, shielded so ambient light doesn't wash it out.
   </Column>
 </Columns>
-</Section>
 
-<Section id="build" pieces="spectrometer-parts" title="The build" zoom>
+<h3 id="build">The build</h3>
+
 I 3D-printed most of it, so I could design every part to fit.
 
 The diffraction grating is an old CD with its label and foil stripped off, held at exactly 45° in the base, which also has a slot for the slit and a window to look through. The slit is its own small piece that slots in and out, so I could quickly print and test different sizes. A cover holds the slit in place and keeps stray light out, and duct tape holds the rest.
-</Section>
 
-<Section id="results" pieces="spectrometer" title="The result" layout="essay">
-I pointed it at three light sources: an incandescent bulb (at the top of the page), a violet LED, and a color-changing bulb.
+<Figure src="spectrometer/parts" caption="The parts, and how they fit together." zoom />
+
+<h3 id="results">The result</h3>
+
+I pointed it at three light sources: an incandescent bulb, a violet LED, and a color-changing bulb.
 
 <Figure src="spectrometer/violet-led" caption="The spectrum of a violet LED." ratio="5:3" />
 </Section>

@@ -65,6 +65,11 @@
 .ess > .fig { margin: 6px 0; }
 .aside.two { display: flex; gap: 18px; align-items: flex-start; }
 .aside.two .two-i { flex-basis: 0; min-width: 0; }
+.aside.two.stack { flex-direction: column; gap: 28px; }
+.aside.two.stack .two-i { flex: none; width: 100%; }
+.ess .cols { margin: 6px 0 4px; gap: 20px; }
+.ess .cols .col h3 { margin: 0; font-size: 18px; }
+.ess .cols .col-t p { font-size: 15.5px; line-height: 1.5; }
 .aside { flex: 1 1 300px; max-width: 440px; min-width: 0; margin-left: auto; }
 .more { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--gold-hi); }
 .pull { margin: 0; padding: 4px 0 4px 24px; border-left: 2px solid var(--margin); font-family: var(--hand); font-weight: 600; font-size: 31px; line-height: 1.2; color: var(--gold-hi); }

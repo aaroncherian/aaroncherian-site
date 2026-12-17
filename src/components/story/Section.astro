@@ -24,8 +24,9 @@ interface Props {
   zoom?: boolean;
   quote?: string;
   also?: string; // essay layout: more pictures (media paths) shown beside the piece, side by side at the same height
+  stack?: boolean; // with also: the pictures go one above the other instead
 }
-const { id, pieces = '', title, kicker, flip, zoom, quote, also = '' } = Astro.props;
+const { id, pieces = '', title, kicker, flip, zoom, quote, also = '', stack } = Astro.props;
 const content = getContent();
 const ids = pieces.split(',').map((s) => s.trim()).filter(Boolean);
 const ps = ids.map((i) => content.piece[i]).filter(Boolean);
@@ -102,7 +103,7 @@ const asideCap = own ? `max-width:min(440px, ${Math.round(own * 1.4) + 22}px, ${
   {layout === 'essay' && one && extras.length > 0 && (
     <div class="row">
       <div class="ess"><slot /></div>
-      <div class="aside two" style="max-width:520px">
+      <div class={stack ? 'aside two stack' : 'aside two'} style={stack ? 'max-width:400px' : 'max-width:520px'}>
         {extras.map((m) => <div class="two-i" style={`flex-grow:${shapeOf(m, 1).toFixed(3)}`}><Frame item={m} ratio={shapeOf(m, 1)} alt={one.alt} placeholder="Picture" zoom={zoom} /></div>)}
         <div class="two-i" style={`flex-grow:${shapeOf(one.media[0], one.ratio).toFixed(3)}`}><Frame item={one.media[0]} ratio={one.ratio} alt={one.alt} placeholder={kindLabel(one.kind)} zoom={zoom} /></div>
       </div>
