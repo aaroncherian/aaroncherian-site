@@ -9,10 +9,15 @@ import Frame from './Frame.astro';
 interface Props { piece: string; title?: string }
 const { piece: id, title } = Astro.props;
 const p = getContent().piece[id];
+// a study's picture or video is at most about 440px tall: a wide one still fills its side, a square or tall one
+// (like Prosthetics tracking) stays a sensible size instead of towering over the words beside it
+const still = p?.media[0]?.still;
+const shape = still?.width && still?.height ? still.width / still.height : p?.ratio ?? 16 / 9;
+const cap = `max-width:${Math.round(440 * shape + 22)}px`;
 ---
 {p ? (
   <div class="study" id={p.id}>
-    <div class="st-m"><Frame item={p.media[0]} ratio={p.ratio} alt={p.alt} placeholder={kindLabel(p.kind)} play big /></div>
+    <div class="st-m" style={cap}><Frame item={p.media[0]} ratio={p.ratio} alt={p.alt} placeholder={kindLabel(p.kind)} play big /></div>
     <div class="st-t">
       <h3>{title ?? p.title}</h3>
       <slot />

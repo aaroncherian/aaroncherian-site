@@ -1,7 +1,7 @@
 id,title,project,practices,collections,kind,media,ratio,strip,section,set_note,set_cols,link,year,alt,description,hidden,focus ,zoom,size
 gait-validation,Gait validation,freemocap,science,,video,gait-validation,16x9,6,validation,,,,,,,,37.5 44.3,1.5,big
 balance-validation,Balance validation,freemocap,science,,video,balance-validation,16x9,,validation,,,,,,,,36.9 73.3,4.5,big
-prosthetics-tracking,Prosthetics tracking,freemocap,science,,video,prosthetics-tracking,16x9,,validation,,,,,,,,,,big
+prosthetics-tracking,Prosthetics tracking,freemocap,science,,video,prosthetics-tracking,1x1,,validation,,,,,,,,,,big
 pixel-to-3d,From pixel to point,freemocap,"science, art",explainers,explainer,freemocap/pixel-to-point/triangulation,,2,pixel,,,/writing/pixel-to-point/,,,"How a pixel in a webcam video becomes a point in 3D space: reference frames, the pinhole camera, calibration and triangulation, in plain language.",,,,small
 skelly-guide,Skelly's Guide to FreeMoCap,freemocap,"science, art",explainers,poster,skelly-guide-cover,3x4,9,guide,,,,,,,,46.2 48.4,4.25,small
 business-cards,Business cards,freemocap,art,design-graphics,card,card-1|card-2|card-3|card-4|card-5|card-6|card-back,,,cards,Six cards and the back they share,3,,,,,,62.3 50,,small
