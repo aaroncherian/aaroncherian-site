@@ -277,9 +277,16 @@ export function startSky() {
     }
 
     // title bar and filters
-    const zoomed = !!state.sel;
-    bar.querySelector<HTMLElement>('.hint')!.hidden = zoomed;
+    // a project shows its title line; a thread just swaps the hint for its description, so the bar stays one row
+    const zoomed = !!state.sel && state.sel.k !== 'collection';
+    const hint = bar.querySelector<HTMLElement>('.hint')!;
+    hint.hidden = zoomed;
     bar.querySelector<HTMLElement>('.ttl')!.hidden = !zoomed;
+    const desc = hint.querySelector<HTMLElement>('.hd-thr')!;
+    const threadDesc = state.sel?.k === 'collection' ? v.sub : '';
+    desc.textContent = threadDesc;
+    desc.hidden = !threadDesc;
+    hint.querySelectorAll<HTMLElement>('.on-desk, .on-phone').forEach((el) => { el.hidden = !!threadDesc; });
     bar.querySelector<HTMLElement>('.tt')!.textContent = v.title;
     bar.dataset.sel = state.sel?.k ?? '';
     bar.querySelector<HTMLElement>('.ttl .ts2')!.textContent = v.sub;
